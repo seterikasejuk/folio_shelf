@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — Architectural Bookshelf & Visual Note Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wall-bg: #f3ede4;
+      --wall-panel: #ebe3d6;
+      --walnut-top: #7b553a;
+      --walnut-front: #5c3d28;
+      --walnut-shadow: #382315;
+      --paper-bg: #fcfaf6;
+      --ink-primary: #221d18;
+      --ink-secondary: #685d52;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--wall-bg);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =====================================================================
+       ARCHITECTURAL WARM STUDIO WALL & MODERN WALNUT SHELVES
+       ===================================================================== */
+    .studio-header {
+      background: rgba(252, 250, 246, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(92, 61, 40, 0.14);
+    }
+
+    .architectural-wall {
+      background-color: #f2ece2;
+      background-image:
+        /* Warm overhead studio gallery wash */
+        radial-gradient(ellipse 85% 45% at 50% 0%, rgba(255, 251, 242, 0.9) 0%, rgba(242, 236, 226, 0.2) 60%, rgba(218, 207, 191, 0.55) 100%),
+        /* Subtle vertical architectural plaster/ash slat rhythm */
+        repeating-linear-gradient(90deg,
+          rgba(92, 61, 40, 0.03) 0px,
+          rgba(92, 61, 40, 0.03) 1px,
+          transparent 1px,
+          transparent 120px
+        );
+    }
+
+    .shelf-tier {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle ambient recess shadow cast from upper shelf */
+    .shelf-ambient-recess {
+      height: 26px;
+      background: linear-gradient(180deg, rgba(44, 27, 15, 0.11) 0%, rgba(44, 27, 15, 0) 100%);
+      pointer-events: none;
+    }
+
+    .folders-stage {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 24px 0 24px;
+      min-height: 214px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+      gap: 28px 26px;
+      align-items: end;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 768px) {
+      .folders-stage {
+        padding: 10px 44px 0 44px;
+        min-height: 230px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 32px 36px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .folders-stage {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    /* Sleek Modern Architectural Walnut Shelf Plank */
+    .modern-shelf-plank {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .shelf-top-bevel {
+      height: 11px;
+      background:
+        repeating-linear-gradient(90deg, rgba(42, 24, 12, 0.05) 0px, rgba(42, 24, 12, 0.05) 2px, transparent 2px, transparent 16px),
+        linear-gradient(180deg, #744f35 0%, #926748 65%, #a57756 100%);
+      border-top: 1px solid rgba(52, 31, 17, 0.25);
+      box-shadow: inset 0 2px 5px rgba(34, 19, 9, 0.22);
+    }
+
+    .shelf-front-edge {
+      height: 15px;
+      background:
+        repeating-linear-gradient(90deg, rgba(35, 19, 9, 0.07) 0px, rgba(35, 19, 9, 0.07) 3px, transparent 3px, transparent 19px),
+        linear-gradient(180deg, #b38463 0%, #865c3f 14%, #69452d 78%, #4d311e 100%);
+      border-top: 1px solid rgba(255, 236, 214, 0.45);
+      border-bottom: 1px solid #352012;
+      box-shadow:
+        0 12px 22px -4px rgba(42, 24, 12, 0.34),
+        0 4px 8px -2px rgba(42, 24, 12, 0.24);
+    }
+
+    /* =====================================================================
+       CLOTHBOUND ARCHIVAL FOLDER OBJECTS
+       ===================================================================== */
+    .folder-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+
+    .archival-folder {
+      position: relative;
+      width: 132px;
+      height: 184px;
+      border-radius: 4px 10px 10px 4px;
+      cursor: pointer;
+      transform-origin: bottom center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      box-shadow:
+        -3px 4px 10px rgba(36, 22, 12, 0.18),
+        4px 8px 16px rgba(36, 22, 12, 0.2),
+        0 3px 2px -1px rgba(24, 14, 6, 0.55);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .archival-folder {
+        width: 142px;
+        height: 196px;
+      }
+    }
+
+    .archival-folder:hover {
+      transform: translateY(-7px);
+      box-shadow:
+        -4px 12px 20px rgba(36, 22, 12, 0.22),
+        6px 14px 24px rgba(36, 22, 12, 0.24),
+        0 7px 6px -2px rgba(24, 14, 6, 0.35);
+      z-index: 10;
+    }
+
+    /* Tactile Woven Bookcloth & Spine Crease Overlay */
+    .bookcloth-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        /* Spine crease & binding band */
+        linear-gradient(90deg,
+          rgba(0, 0, 0, 0.22) 0%,
+          rgba(255, 255, 255, 0.14) 3%,
+          rgba(0, 0, 0, 0.26) 7%,
+          rgba(255, 255, 255, 0.16) 8.5%,
+          transparent 13%
+        ),
+        /* Fine linen cross-weave texture */
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 3px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset -1px 0 0 rgba(0, 0, 0, 0.15);
+    }
+
+    /* Subtle paper pages peeking on top-right edge */
+    .folder-paper-edge {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      width: 4px;
+      bottom: 4px;
+      background: repeating-linear-gradient(90deg, #f6f1e7 0px, #e3dacb 1px, #f6f1e7 2px);
+      opacity: 0.85;
+      border-left: 1px solid rgba(0,0,0,0.12);
+    }
+
+    /* Arrange / Jiggle Mode */
+    @keyframes gentle-sway {
+      0% { transform: rotate(-1.1deg); }
+      50% { transform: rotate(1.1deg); }
+      100% { transform: rotate(-1.1deg); }
+    }
+
+    .arrange-mode .archival-folder {
+      animation: gentle-sway 0.34s infinite ease-in-out;
+    }
+
+    .arrange-mode .folder-slot:nth-child(even) .archival-folder {
+      animation-delay: -0.17s;
+    }
+
+    /* =====================================================================
+       RICH TEXT NOTE EDITOR CONTENT STYLES
+       ===================================================================== */
+    #noteEditorCanvas {
+      outline: none;
+      line-height: 1.75;
+      color: #241f1a;
+      font-size: 16px;
+    }
+
+    #noteEditorCanvas:empty:before {
+      content: attr(data-placeholder);
+      color: #a39688;
+      pointer-events: none;
+      display: block;
+    }
+
+    #noteEditorCanvas h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      color: #1c1713;
+    }
+
+    #noteEditorCanvas ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin: 0.6rem 0;
+    }
+
+    #noteEditorCanvas blockquote {
+      border-left: 3px solid #b57c56;
+      padding-left: 1rem;
+      margin: 0.9rem 0;
+      color: #5c5044;
+      font-style: italic;
+      background: rgba(181, 124, 86, 0.06);
+      padding-top: 0.35rem;
+      padding-bottom: 0.35rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    #noteEditorCanvas hr {
+      border: none;
+      border-top: 1px solid #dfd6c9;
+      margin: 1.25rem 0;
+    }
+
+    .todo-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin: 0.35rem 0;
+    }
+
+    .todo-checkbox {
+      margin-top: 0.32rem;
+      width: 16px;
+      height: 16px;
+      accent-color: #6b4c35;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #96897b;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(115, 86, 62, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(115, 86, 62, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       TOP STUDIO NAVIGATION BAR
+       ===================================================================== -->
+  <header class="studio-header sticky top-0 z-40 px-4 sm:px-7 py-3 flex items-center justify-between gap-3">
+    <!-- Left: Workspace Identity / Back Breadcrumb -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button
+        id="backToShelvesBtn"
+        class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#ebe3d5] hover:bg-[#e0d5c3] text-[#3d2c1e] border border-[#d4c6b2] transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+        </svg>
+        <span>Shelves</span>
+      </button>
+
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#5c3d28] text-[#fcfaf6] flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1
+            id="workspaceTitle"
+            class="font-serif-editorial text-lg sm:text-xl font-semibold tracking-tight text-[#221d18] truncate cursor-pointer hover:text-[#6b462b] transition-colors"
+            title="Click to rename workspace"
+          >
+            Folio Studio
+          </h1>
+          <p id="workspaceSubtitle" class="text-[11px] text-[#75695d] font-medium truncate">
+            4 Folders • 11 Notes
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Global Search Input (Desktop) -->
+    <div class="hidden md:flex items-center flex-1 max-w-md mx-4 relative">
+      <svg class="w-4 h-4 text-[#8c7e70] absolute left-3.5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+      </svg>
+      <input
+        id="globalSearchInput"
+        type="text"
+        placeholder="Search folders, headers, or notes..."
+        class="w-full pl-9 pr-8 py-1.5 rounded-xl text-sm bg-[#f2ece2] hover:bg-[#ece4d8] focus:bg-white text-[#221d18] placeholder-[#8c7e70] border border-[#dfd5c7] focus:border-[#8f6648] focus:outline-none transition-all"
+      />
+      <button id="clearSearchBtn" class="hidden absolute right-2.5 text-xs text-[#8c7e70] hover:text-[#221d18] p-1">✕</button>
+
+      <!-- Instant Search Results Popover -->
+      <div id="searchResultsDropdown" class="hidden absolute top-full left-0 right-0 mt-2 rounded-xl bg-[#fcfaf6] border border-[#d8cbb8] shadow-2xl overflow-hidden z-50 max-h-96 overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Right: Productive Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Mobile Search Button -->
+      <button id="mobileSearchToggleBtn" class="md:hidden p-2 rounded-lg text-[#574b40] hover:bg-[#ebe3d6] transition-colors" title="Search">
+        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+
+      <button
+        id="quickNoteBtn"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#f2ece2] hover:bg-[#e6ddd0] text-[#3a2a1d] border border-[#d8cbb8] transition-colors flex items-center gap-1.5 cursor-pointer"
+        title="Create a new note immediately"
+      >
+        <svg class="w-3.5 h-3.5 text-[#7c5336]" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+        </svg>
+        <span class="hidden sm:inline">Quick Note</span>
+      </button>
+
+      <button
+        id="newFolderBtn"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#5c3d28] hover:bg-[#4a301f] text-[#fcfaf6] shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/>
+        </svg>
+        <span>New Folder</span>
+      </button>
+
+      <button
+        id="arrangeToggleBtn"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f2ece2] hover:bg-[#e6ddd0] text-[#4f4236] border border-[#d8cbb8] transition-colors cursor-pointer"
+        title="Rearrange or edit folders"
+      >
+        Arrange
+      </button>
+
+      <!-- Backup Menu (Export / Import) -->
+      <div class="relative">
+        <button
+          id="backupMenuBtn"
+          class="p-2 rounded-lg text-[#574b40] hover:bg-[#ebe3d6] border border-transparent hover:border-[#d8cbb8] transition-colors cursor-pointer"
+          title="Export or Import JSON Backup"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+          </svg>
+        </button>
+        <div id="backupDropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-[#fcfaf6] border border-[#d8cbb8] shadow-xl py-1.5 z-50 text-xs">
+          <button id="exportJsonBtn" class="w-full text-left px-3.5 py-2 hover:bg-[#f2ece2] text-[#221d18] font-medium flex items-center gap-2">
+            <span>↓</span> Export Library (.json)
+          </button>
+          <label class="w-full text-left px-3.5 py-2 hover:bg-[#f2ece2] text-[#221d18] font-medium flex items-center gap-2 cursor-pointer">
+            <span>↑</span> Import Backup (.json)
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Collapsible Search Bar -->
+  <div id="mobileSearchBar" class="hidden md:hidden bg-[#fcfaf6] border-b border-[#dfd5c7] px-4 py-2.5 relative z-30">
+    <input
+      id="mobileSearchInput"
+      type="text"
+      placeholder="Search folders, headers, or notes..."
+      class="w-full px-3.5 py-2 rounded-xl text-sm bg-[#f2ece2] text-[#221d18] border border-[#d8cbb8] focus:outline-none"
+    />
+    <div id="mobileSearchResults" class="hidden mt-2 rounded-xl bg-white border border-[#d8cbb8] shadow-lg max-h-72 overflow-y-auto"></div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 1: ARCHITECTURAL BOOKSHELF (FOLDERS ON WOODEN SHELVES)
+       ===================================================================== -->
+  <main id="bookshelfView" class="architectural-wall flex-1 flex flex-col justify-between">
+    <div id="shelvesContainer" class="w-full flex-1 flex flex-col">
+      <!-- Wooden Shelves & Clothbound Folders Injected Here -->
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       VIEW 2: INSIDE A FOLDER — SECTION HEADERS & STRUCTURED NOTES
+       ===================================================================== -->
+  <section id="folderWorkspaceView" class="hidden flex-1 bg-[#f7f3ec] flex flex-col">
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex-1 flex flex-col">
+      <!-- Folder Banner Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e2d8c8]">
+        <div class="flex items-start sm:items-center gap-4">
+          <div id="folderActiveSwatch" class="w-12 h-14 rounded-lg shadow-md flex items-center justify-center text-xl shrink-0 relative overflow-hidden">
+            <span id="folderActiveIcon">📁</span>
+            <div class="bookcloth-overlay"></div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2
+                id="activeFolderTitle"
+                class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#221d18] cursor-pointer hover:text-[#6b462b]"
+                title="Click to rename folder"
+              >
+                Folder Name
+              </h2>
+              <button id="editActiveFolderBtn" class="text-xs px-2 py-1 rounded-md bg-[#ebe3d5] hover:bg-[#dfd4c1] text-[#57493c] font-medium">
+                Customize
+              </button>
+            </div>
+            <p id="activeFolderDesc" class="text-xs sm:text-sm text-[#6e6256] mt-1">
+              Folder description
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <button
+            id="addSectionHeaderBtn"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#ebe3d5] hover:bg-[#e0d4c0] text-[#33261b] border border-[#d4c5b0] transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>+ Add Header</span>
+          </button>
+          <button
+            id="newNoteInFolderBtn"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#5c3d28] hover:bg-[#492f1e] text-[#fcfaf6] shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>+ New Note</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Headers & Notes List -->
+      <div id="folderSectionsContainer" class="mt-6 space-y-7 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL 1: MODERN DISTRACTION-FREE NOTE EDITOR
+       ===================================================================== -->
+  <div id="noteEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-5 bg-[#1e1711]/55 backdrop-blur-xs">
+    <div class="w-full h-full sm:h-[88vh] sm:max-w-4xl sm:rounded-2xl bg-[#fcfaf6] border border-[#d8cbb8] shadow-2xl flex flex-col overflow-hidden">
+      <!-- Editor Top Bar -->
+      <div class="px-4 sm:px-6 py-3 bg-[#f5efe6] border-b border-[#e3d9c8] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Folder Selector -->
+          <select
+            id="editorFolderSelect"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#d4c6b2] text-[#2e241b] focus:outline-none focus:border-[#7c5336]"
+            title="Move note to another folder"
+          ></select>
+
+          <span class="text-[#9e9081] text-xs">/</span>
+
+          <!-- Section Header Selector -->
+          <select
+            id="editorSectionSelect"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#d4c6b2] text-[#2e241b] focus:outline-none focus:border-[#7c5336]"
+            title="Assign section header"
+          ></select>
+
+          <!-- Tag Color Dot Selector -->
+          <div class="flex items-center gap-1.5 ml-1 pl-2 border-l border-[#d8cbb8]" id="editorTagDots">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="editorSaveStatus" class="text-[11px] font-medium text-[#7c6f62] flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            Saved
+          </span>
+
+          <button
+            id="deleteNoteBtn"
+            class="p-1.5 rounded-lg text-[#8c4338] hover:bg-[#f2dedb] transition-colors"
+            title="Delete Note"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+
+          <button
+            id="closeNoteEditorBtn"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#5c3d28] hover:bg-[#492f1e] text-[#fcfaf6] transition-colors cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+
+      <!-- Rich Formatting Toolbar -->
+      <div class="px-4 sm:px-6 py-2 bg-[#faf6ef] border-b border-[#e8dfd0] flex items-center gap-1 overflow-x-auto">
+        <button type="button" data-cmd="bold" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-bold text-[#3d3126] hover:bg-[#ebe2d3]" title="Bold (Ctrl+B)">B</button>
+        <button type="button" data-cmd="italic" class="fmt-btn px-2.5 py-1 rounded-md text-xs italic font-serif text-[#3d3126] hover:bg-[#ebe2d3]" title="Italic (Ctrl+I)">I</button>
+        <button type="button" data-cmd="heading" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-semibold text-[#3d3126] hover:bg-[#ebe2d3]" title="Section Subheading">H2</button>
+        <div class="w-px h-4 bg-[#dcd0be] mx-1"></div>
+        <button type="button" data-cmd="insertUnorderedList" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#3d3126] hover:bg-[#ebe2d3]" title="Bullet List">• List</button>
+        <button type="button" id="insertChecklistBtn" class="px-2.5 py-1 rounded-md text-xs font-medium text-[#3d3126] hover:bg-[#ebe2d3]" title="Insert Checklist Item">☑ Checklist</button>
+        <button type="button" data-cmd="blockquote" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#3d3126] hover:bg-[#ebe2d3]" title="Quote Block">“ Quote</button>
+        <button type="button" data-cmd="insertHorizontalRule" class="fmt-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#3d3126] hover:bg-[#ebe2d3]" title="Divider Line">— Divider</button>
+      </div>
+
+      <!-- Spacious Paper Canvas -->
+      <div class="flex-1 overflow-y-auto px-5 sm:px-12 py-6 sm:py-8">
+        <div class="max-w-2xl mx-auto">
+          <input
+            id="editorNoteTitle"
+            type="text"
+            placeholder="Untitled Note..."
+            class="w-full font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1f1a15] placeholder-[#b5a89a] bg-transparent border-none focus:outline-none mb-2"
+          />
+          <div id="editorNoteMeta" class="text-xs text-[#8a7d70] mb-6">
+            Updated just now
+          </div>
+
+          <div
+            id="noteEditorCanvas"
+            contenteditable="true"
+            data-placeholder="Start writing your thoughts, structured outlines, or checklists..."
+            class="min-h-[340px]"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CREATE / CUSTOMIZE ARCHIVAL FOLDER
+       ===================================================================== -->
+  <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1e1711]/55 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-[#fcfaf6] border border-[#d8cbb8] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-[#f5efe6] border-b border-[#e3d9c8] flex items-center justify-between">
+        <h3 id="folderModalTitle" class="font-serif-editorial text-lg font-semibold text-[#221d18]">New Archival Folder</h3>
+        <button id="closeFolderModalBtn" class="text-sm text-[#7c6f62] hover:text-[#221d18] p-1">✕</button>
+      </div>
+
+      <form id="folderForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e6256] mb-1.5">Folder Title *</label>
+          <input
+            id="folderTitleInput"
+            type="text"
+            required
+            placeholder="e.g., Design Architecture, Travel Plans..."
+            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-[#d4c6b2] focus:outline-none focus:border-[#6e4c35]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e6256] mb-1.5">Subtitle / Description</label>
+          <input
+            id="folderDescInput"
+            type="text"
+            placeholder="Short summary of what lives on this shelf..."
+            class="w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-[#d4c6b2] focus:outline-none focus:border-[#6e4c35]"
+          />
+        </div>
+
+        <!-- Clothbound Color Theme Picker -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e6256] mb-2">Clothbound Cover Theme</label>
+          <div id="folderColorPicker" class="grid grid-cols-7 gap-2">
+            <!-- Swatches populated by JS -->
+          </div>
+        </div>
+
+        <!-- Minimalist Icon / Emblem Picker -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#6e6256] mb-2">Spine Emblem</label>
+          <div id="folderIconPicker" class="flex flex-wrap gap-2">
+            <!-- Icons populated by JS -->
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-[#e8dfd0]">
+          <button type="button" id="cancelFolderModalBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#ebe3d5] hover:bg-[#e0d4c0] text-[#3d2c1e]">
+            Cancel
+          </button>
+          <button type="submit" id="saveFolderSubmitBtn" class="px-5 py-2 rounded-xl text-xs font-semibold bg-[#5c3d28] hover:bg-[#492f1e] text-[#fcfaf6] shadow-xs">
+            Create Folder
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: CLEAN CONFIRMATION / INPUT DIALOG (No native alert/confirm)
+       ===================================================================== -->
+  <div id="customDialogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1e1711]/55 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-[#fcfaf6] border border-[#d8cbb8] shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#f5efe6] border-b border-[#e3d9c8]">
+        <h3 id="dialogHeading" class="font-serif-editorial text-base font-semibold text-[#221d18]">Confirm</h3>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="dialogBodyText" class="text-sm text-[#4f4338] leading-relaxed"></p>
+        <input
+          id="dialogPromptInput"
+          type="text"
+          class="hidden w-full px-3.5 py-2 rounded-xl text-sm bg-white border border-[#d4c6b2] focus:outline-none focus:border-[#6e4c35]"
+        />
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="dialogCancelAction" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#ebe3d5] hover:bg-[#e0d4c0] text-[#3d2c1e]">
+            Cancel
+          </button>
+          <button id="dialogConfirmAction" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#5c3d28] hover:bg-[#492f1e] text-[#fcfaf6]">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SUBTLE FLOATING TOAST FEEDBACK
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+    <div class="px-4 py-2 rounded-full bg-[#2b2118] text-[#fcfaf6] text-xs font-medium shadow-xl border border-[#5c3d28] flex items-center gap-2">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-[#d49a6a]"></span>
+      <span id="toastText">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * FOLIO STUDIO — DATA MODEL, COLOR PALETTES & DEFAULT WORKSPACE
+     * =========================================================================
+     */
+    const FOLDER_THEMES = [
+      { id: 'sage',       label: 'Sage',       bg: '#556b5d', text: '#f6f5f0', sub: 'rgba(246,245,240,0.75)', badge: 'rgba(255,255,255,0.16)' },
+      { id: 'terracotta', label: 'Terracotta', bg: '#a85741', text: '#fbf7f2', sub: 'rgba(251,247,242,0.78)', badge: 'rgba(255,255,255,0.16)' },
+      { id: 'slate',      label: 'Slate Navy', bg: '#35485e', text: '#f4f6f8', sub: 'rgba(244,246,248,0.75)', badge: 'rgba(255,255,255,0.16)' },
+      { id: 'sand',       label: 'Warm Sand',  bg: '#d9cbb5', text: '#2a221a', sub: 'rgba(42,34,26,0.7)',     badge: 'rgba(42,34,26,0.09)' },
+      { id: 'espresso',   label: 'Espresso',   bg: '#423127', text: '#f7f2ea', sub: 'rgba(247,242,234,0.75)', badge: 'rgba(255,255,255,0.14)' },
+      { id: 'mustard',    label: 'Mustard',    bg: '#b88b37', text: '#241c11', sub: 'rgba(36,28,17,0.75)',    badge: 'rgba(36,28,17,0.1)' },
+      { id: 'plum',       label: 'Plum',       bg: '#664354', text: '#f9f3f6', sub: 'rgba(249,243,246,0.75)', badge: 'rgba(255,255,255,0.16)' }
+    ];
+
+    const FOLDER_ICONS = ['📐', '📖', '✦', '🌿', '🗂️', '💡', '🏛️', '🖋️', '🧭', '☕'];
+
+    const NOTE_TAG_COLORS = [
+      { id: 'none',   label: 'Neutral',    hex: '#c4b8a8' },
+      { id: 'sage',   label: 'Sage',       hex: '#556b5d' },
+      { id: 'terra',  label: 'Terracotta', hex: '#b55941' },
+      { id: 'amber',  label: 'Ochre',      hex: '#c48d33' },
+      { id: 'slate',  label: 'Slate',      hex: '#3f5773' }
+    ];
+
+    const DEFAULT_WORKSPACE = {
+      title: 'Folio Studio',
+      folders: [
+        {
+          id: 'fld-projects',
+          title: 'Personal Projects',
+          description: 'Studio builds, home architecture & active roadmaps',
+          themeId: 'sage',
+          icon: '📐',
+          sections: [
+            { id: 'sec-proj-1', title: 'Pinboard / Priority', collapsed: false },
+            { id: 'sec-proj-2', title: 'Drafts & Sketches', collapsed: false },
+            { id: 'sec-proj-3', title: 'Material & Reference', collapsed: false }
+          ]
+        },
+        {
+          id: 'fld-reading',
+          title: 'Reading & Marginalia',
+          description: 'Book reflections, essays & collected passages',
+          themeId: 'terracotta',
+          icon: '📖',
+          sections: [
+            { id: 'sec-read-1', title: 'Currently Annotating', collapsed: false },
+            { id: 'sec-read-2', title: 'Favorite Passages', collapsed: false }
+          ]
+        },
+        {
+          id: 'fld-work',
+          title: 'Work & Admin',
+          description: 'Weekly sprints, meeting briefs & operational checklists',
+          themeId: 'slate',
+          icon: '🗂️',
+          sections: [
+            { id: 'sec-work-1', title: 'This Week’s Focus', collapsed: false },
+            { id: 'sec-work-2', title: 'Meeting Notes', collapsed: false }
+          ]
+        },
+        {
+          id: 'fld-sparks',
+          title: 'Creative Sparks',
+          description: 'Essays, photography concepts & late-night ideas',
+          themeId: 'mustard',
+          icon: '✦',
+          sections: [
+            { id: 'sec-spark-1', title: 'Seed Ideas', collapsed: false },
+            { id: 'sec-spark-2', title: 'Archive', collapsed: false }
+          ]
+        },
+        {
+          id: 'fld-journal',
+          title: 'Field Notes',
+          description: 'Travel logs, coffee spots & seasonal observations',
+          themeId: 'sand',
+          icon: '🌿',
+          sections: [
+            { id: 'sec-jour-1', title: 'Autumn Entries', collapsed: false }
+          ]
+        }
+      ],
+      notes: [
+        {
+          id: 'note-1',
+          folderId: 'fld-projects',
+          sectionId: 'sec-proj-1',
+          title: 'Studio Desk & Bookshelf Redesign',
+          tagColor: 'sage',
+          updatedAt: Date.now() - 1000 * 60 * 35,
+          content: '<p>Designing a warm, tactile workspace anchored by solid walnut floating shelves and matte ceramic desk organizers.</p><h2>Key Milestones</h2><div class="todo-item-row"><input type="checkbox" class="todo-checkbox" checked><span class="todo-text completed">Measure alcove span and wall stud spacing</span></div><div class="todo-item-row"><input type="checkbox" class="todo-checkbox"><span class="todo-text">Select matte brass shelf brackets &amp; warm 2700K LED strip</span></div><div class="todo-item-row"><input type="checkbox" class="todo-checkbox"><span class="todo-text">Organize archival clothbound folders by project domain</span></div>'
+        },
+        {
+          id: 'note-2',
+          folderId: 'fld-projects',
+          sectionId: 'sec-proj-2',
+          title: 'Minimalist Ceramic Pour-Over Stand',
+          tagColor: 'amber',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 4,
+          content: '<p>Exploring a modular walnut base with a recessed brass drip tray for morning pour-over coffee.</p><blockquote>Simplicity is about subtracting the obvious and adding the meaningful.</blockquote>'
+        },
+        {
+          id: 'note-3',
+          folderId: 'fld-projects',
+          sectionId: 'sec-proj-3',
+          title: 'Wood Finish & Linen Swatch Notes',
+          tagColor: 'none',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 26,
+          content: '<ul><li><strong>American Black Walnut:</strong> Finished with two coats of matte hardwax oil for a natural velvety sheen.</li><li><strong>Belgian Bookcloth:</strong> Oatmeal, sage, and burnt sienna weaves resist fingerprints cleanly.</li></ul>'
+        },
+        {
+          id: 'note-4',
+          folderId: 'fld-reading',
+          sectionId: 'sec-read-1',
+          title: 'The Poetics of Space — Gaston Bachelard',
+          tagColor: 'terra',
+          updatedAt: Date.now() - 1000 * 60 * 90,
+          content: '<p>Notes on intimate domestic architecture: drawers, chests, wardrobes, and corners as vessels of memory and quiet concentration.</p><blockquote>A house that has been experienced is not an inert box. Inhabited space transcends geometrical space.</blockquote>'
+        },
+        {
+          id: 'note-5',
+          folderId: 'fld-reading',
+          sectionId: 'sec-read-2',
+          title: 'On Craftsmanship & Slow Attention',
+          tagColor: 'amber',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 48,
+          content: '<p>Collected reflections on why physical metaphors—shelves, binders, margins—help spatial thinkers recall ideas effortlessly compared to infinite flat lists.</p>'
+        },
+        {
+          id: 'note-6',
+          folderId: 'fld-work',
+          sectionId: 'sec-work-1',
+          title: 'Q4 Product Architecture & Priorities',
+          tagColor: 'slate',
+          updatedAt: Date.now() - 1000 * 60 * 15,
+          content: '<p>Core objectives for the upcoming release cycle:</p><div class="todo-item-row"><input type="checkbox" class="todo-checkbox" checked><span class="todo-text completed">Finalize visual hierarchy for folder section headers</span></div><div class="todo-item-row"><input type="checkbox" class="todo-checkbox"><span class="todo-text">Audit offline storage resilience and JSON backup flow</span></div><div class="todo-item-row"><input type="checkbox" class="todo-checkbox"><span class="todo-text">Share interactive prototype with design review group</span></div>'
+        },
+        {
+          id: 'note-7',
+          folderId: 'fld-work',
+          sectionId: 'sec-work-2',
+          title: 'Design Critique — Tactile UI Systems',
+          tagColor: 'none',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 19,
+          content: '<p><strong>Takeaway:</strong> Avoid heavy skeuomorphic bevels; instead rely on crisp typography, generous whitespace, and subtle warm shadows that anchor elements in space.</p>'
+        },
+        {
+          id: 'note-8',
+          folderId: 'fld-sparks',
+          sectionId: 'sec-spark-1',
+          title: 'Essay Idea: Digital Rooms of Our Own',
+          tagColor: 'amber',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 5,
+          content: '<p>Why modern software feels exhausting when every tool looks like an identical sterile spreadsheet, and how warm spatial environments restore calm focus.</p>'
+        },
+        {
+          id: 'note-9',
+          folderId: 'fld-jour',
+          sectionId: 'sec-jour-1',
+          title: 'Kyoto & Tokyo Architectural Bookshops',
+          tagColor: 'sage',
+          updatedAt: Date.now() - 1000 * 60 * 60 * 72,
+          content: '<p>Visited independent art bookshops in Jimbocho and Daikanyama. Loved the floor-to-ceiling cedar shelving paired with warm brass reading lamps.</p>'
+        }
+      ]
+    };
+
+    // Application State
+    let appState = {
+      title: 'Folio Studio',
+      folders: [],
+      notes: [],
+      activeFolderId: null, // null = Bookshelf View, string = Inside Folder View
+      activeNoteId: null,   // string = Note Editor Open
+      arrangeMode: false,
+      editingFolderId: null,
+      selectedFolderTheme: 'sage',
+      selectedFolderIcon: '📐'
+    };
+
+    /**
+     * =========================================================================
+     * PERSISTENCE LAYER (IndexedDB with localStorage Fallback)
+     * =========================================================================
+     */
+    const DB_NAME = 'folio_studio_db_v1';
+    const STORE_NAME = 'workspace';
+    const LS_FALLBACK_KEY = 'folio_studio_workspace_fallback_v1';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadWorkspace() {
+      try {
+        const db = await openDB();
+        const data = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('root');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (data && Array.isArray(data.folders)) {
+          appState.title = data.title || DEFAULT_WORKSPACE.title;
+          appState.folders = data.folders;
+          appState.notes = Array.isArray(data.notes) ? data.notes : [];
+          return;
+        }
+      } catch (e) {
+        console.warn('Falling back to localStorage:', e);
+      }
+
+      try {
+        const raw = localStorage.getItem(LS_FALLBACK_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.folders)) {
+            appState.title = parsed.title || DEFAULT_WORKSPACE.title;
+            appState.folders = parsed.folders;
+            appState.notes = parsed.notes || [];
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage read failed:', e);
+      }
+
+      // First load: seed with thoughtful studio workspace
+      const seed = structuredClone(DEFAULT_WORKSPACE);
+      appState.title = seed.title;
+      appState.folders = seed.folders;
+      appState.notes = seed.notes;
+      await persistWorkspace();
+    }
+
+    async function persistWorkspace() {
+      const payload = {
+        title: appState.title,
+        folders: appState.folders,
+        notes: appState.notes,
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(payload));
+      } catch (e) {}
+
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(payload, 'root');
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn('IndexedDB save warning:', e);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * RENDERING: TOP BAR, BOOKSHELF VIEW & FOLDER INTERIOR
+     * =========================================================================
+     */
+    function renderAll() {
+      const totalFolders = appState.folders.length;
+      const totalNotes = appState.notes.length;
+
+      document.getElementById('workspaceTitle').textContent = appState.title;
+
+      const backBtn = document.getElementById('backToShelvesBtn');
+      const arrangeBtn = document.getElementById('arrangeToggleBtn');
+      const bookshelfView = document.getElementById('bookshelfView');
+      const folderView = document.getElementById('folderWorkspaceView');
+
+      if (appState.activeFolderId) {
+        // Inside a Folder View
+        const folder = appState.folders.find(f => f.id === appState.activeFolderId);
+        if (!folder) {
+          appState.activeFolderId = null;
+          return renderAll();
+        }
+        backBtn.classList.remove('hidden');
+        backBtn.classList.add('flex');
+        arrangeBtn.classList.add('hidden');
+        bookshelfView.classList.add('hidden');
+        folderView.classList.remove('hidden');
+
+        const folderNotesCount = appState.notes.filter(n => n.folderId === folder.id).length;
+        document.getElementById('workspaceSubtitle').textContent =
+          `${folder.title} • ${folderNotesCount} ${folderNotesCount === 1 ? 'Note' : 'Notes'}`;
+
+        renderFolderInterior(folder);
+      } else {
+        // Main Bookshelf View
+        backBtn.classList.add('hidden');
+        backBtn.classList.remove('flex');
+        arrangeBtn.classList.remove('hidden');
+        bookshelfView.classList.remove('hidden');
+        folderView.classList.add('hidden');
+
+        document.getElementById('workspaceSubtitle').textContent =
+          `${totalFolders} ${totalFolders === 1 ? 'Folder' : 'Folders'} • ${totalNotes} ${totalNotes === 1 ? 'Note' : 'Notes'}${appState.arrangeMode ? ' • Arranging' : ''}`;
+
+        if (appState.arrangeMode) {
+          bookshelfView.classList.add('arrange-mode');
+          arrangeBtn.classList.add('bg-[#5c3d28]', 'text-white', 'border-[#5c3d28]');
+          arrangeBtn.classList.remove('bg-[#f2ece2]', 'text-[#4f4236]');
+          arrangeBtn.textContent = 'Done';
+        } else {
+          bookshelfView.classList.remove('arrange-mode');
+          arrangeBtn.classList.remove('bg-[#5c3d28]', 'text-white', 'border-[#5c3d28]');
+          arrangeBtn.classList.add('bg-[#f2ece2]', 'text-[#4f4236]');
+          arrangeBtn.textContent = 'Arrange';
+        }
+
+        renderWoodenShelves();
+      }
+    }
+
+    function getFoldersPerRow() {
+      const w = window.innerWidth;
+      if (w >= 1024) return 6;
+      if (w >= 768) return 5;
+      if (w >= 540) return 3;
+      return 2;
+    }
+
+    function renderWoodenShelves() {
+      const container = document.getElementById('shelvesContainer');
+      const perRow = getFoldersPerRow();
+
+      const rows = [];
+      for (let i = 0; i < appState.folders.length; i += perRow) {
+        rows.push(appState.folders.slice(i, i + perRow));
+      }
+
+      // Ensure at least 3 architectural shelves are visible for a balanced studio wall
+      const minShelves = window.innerHeight > 760 ? 3 : 2;
+      while (rows.length < minShelves) {
+        rows.push([]);
+      }
+
+      let html = '';
+
+      rows.forEach((rowFolders) => {
+        html += `
+          <div class="shelf-tier">
+            <div class="shelf-ambient-recess"></div>
+            <div class="folders-stage">
+              ${rowFolders.map(folder => {
+                const theme = FOLDER_THEMES.find(t => t.id === folder.themeId) || FOLDER_THEMES[0];
+                const noteCount = appState.notes.filter(n => n.folderId === folder.id).length;
+                const globalIndex = appState.folders.findIndex(f => f.id === folder.id);
+                const isFirst = globalIndex <= 0;
+                const isLast = globalIndex >= appState.folders.length - 1;
+
+                return `
+                  <div
+                    class="folder-slot"
+                    data-folder-id="${folder.id}"
+                    draggable="${appState.arrangeMode ? 'true' : 'false'}"
+                  >
+                    <div
+                      class="archival-folder p-3.5"
+                      style="background-color: ${theme.bg}; color: ${theme.text};"
+                      onclick="handleFolderCardClick('${folder.id}')"
+                    >
+                      <div class="folder-paper-edge"></div>
+
+                      <!-- Top Archival Label Plate -->
+                      <div class="relative z-10 flex items-start justify-between gap-1 pl-1.5">
+                        <span
+                          class="w-7 h-7 rounded-md flex items-center justify-center text-sm"
+                          style="background: ${theme.badge};"
+                        >${escapeHtml(folder.icon || '📁')}</span>
+
+                        <span
+                          class="text-[10px] font-semibold px-2 py-0.5 rounded-full tracking-wide"
+                          style="background: ${theme.badge}; color: ${theme.text};"
+                        >${noteCount}</span>
+                      </div>
+
+                      <!-- Center/Bottom Title & Archival Spine Rule -->
+                      <div class="relative z-10 pl-1.5 mt-auto">
+                        <div class="w-6 h-0.5 mb-2 rounded-full opacity-45" style="background: currentColor;"></div>
+                        <h3 class="font-serif-editorial text-[15px] font-semibold leading-snug line-clamp-2">
+                          ${escapeHtml(folder.title)}
+                        </h3>
+                        <p class="text-[10px] mt-1 line-clamp-1" style="color: ${theme.sub};">
+                          ${folder.sections.length} ${folder.sections.length === 1 ? 'Section' : 'Sections'}
+                        </p>
+                      </div>
+
+                      <div class="bookcloth-overlay"></div>
+                    </div>
+
+                    ${appState.arrangeMode ? `
+                      <!-- Quick Edit & Delete Controls in Arrange Mode -->
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); confirmDeleteFolder('${folder.id}')"
+                        class="absolute -top-2.5 -left-1 w-6 h-6 rounded-full bg-[#9e3326] text-white text-xs font-bold shadow-md flex items-center justify-center hover:scale-110 transition-transform z-20 cursor-pointer"
+                        title="Delete Folder"
+                      >×</button>
+
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); openFolderModal('${folder.id}')"
+                        class="absolute -top-2.5 right-1 px-2 py-0.5 rounded-full bg-[#fcfaf6] text-[#2b2118] border border-[#cbbba4] text-[10px] font-semibold shadow-md hover:bg-[#f2ece2] z-20 cursor-pointer"
+                        title="Edit Folder"
+                      >Edit</button>
+
+                      <div class="mt-2 flex items-center gap-1.5 bg-[#fcfaf6]/95 border border-[#d4c6b2] rounded-full px-2 py-0.5 shadow-sm z-20" onclick="event.stopPropagation()">
+                        <button
+                          type="button"
+                          ${isFirst ? 'disabled' : ''}
+                          onclick="moveFolder('${folder.id}', -1)"
+                          class="text-xs px-1.5 text-[#3d2c1e] disabled:opacity-30 font-bold cursor-pointer"
+                          title="Move Left"
+                        >‹</button>
+                        <span class="text-[9px] uppercase tracking-wider text-[#8c7e70] font-semibold">Move</span>
+                        <button
+                          type="button"
+                          ${isLast ? 'disabled' : ''}
+                          onclick="moveFolder('${folder.id}', 1)"
+                          class="text-xs px-1.5 text-[#3d2c1e] disabled:opacity-30 font-bold cursor-pointer"
+                          title="Move Right"
+                        >›</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Sleek Walnut Shelf Plank -->
+            <div class="modern-shelf-plank">
+              <div class="shelf-top-bevel"></div>
+              <div class="shelf-front-edge"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      html += `<div class="flex-1 min-h-[60px] shelf-ambient-recess"></div>`;
+      container.innerHTML = html;
+
+      if (appState.arrangeMode) {
+        bindFolderDragAndDrop();
+      }
+    }
+
+    function bindFolderDragAndDrop() {
+      let draggedFolderId = null;
+      const slots = document.querySelectorAll('.folder-slot[draggable="true"]');
+      slots.forEach(slot => {
+        slot.addEventListener('dragstart', e => {
+          draggedFolderId = slot.dataset.folderId;
+          e.dataTransfer.effectAllowed = 'move';
+          slot.classList.add('opacity-50');
+        });
+        slot.addEventListener('dragend', () => {
+          slot.classList.remove('opacity-50');
+          draggedFolderId = null;
+        });
+        slot.addEventListener('dragover', e => {
+          e.preventDefault();
+          slot.classList.add('scale-105');
+        });
+        slot.addEventListener('dragleave', () => {
+          slot.classList.remove('scale-105');
+        });
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('scale-105');
+          const targetId = slot.dataset.folderId;
+          if (!draggedFolderId || draggedFolderId === targetId) return;
+          const fromIdx = appState.folders.findIndex(f => f.id === draggedFolderId);
+          const toIdx = appState.folders.findIndex(f => f.id === targetId);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const [moved] = appState.folders.splice(fromIdx, 1);
+          appState.folders.splice(toIdx, 0, moved);
+          persistWorkspace();
+          renderAll();
+          showToast('Shelf order updated');
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * INSIDE A FOLDER VIEW — SECTION HEADERS & STRUCTURED NOTE CARDS
+     * =========================================================================
+     */
+    function renderFolderInterior(folder) {
+      const theme = FOLDER_THEMES.find(t => t.id === folder.themeId) || FOLDER_THEMES[0];
+      const swatch = document.getElementById('folderActiveSwatch');
+      swatch.style.backgroundColor = theme.bg;
+      swatch.style.color = theme.text;
+      document.getElementById('folderActiveIcon').textContent = folder.icon || '📁';
+      document.getElementById('activeFolderTitle').textContent = folder.title;
+      document.getElementById('activeFolderDesc').textContent =
+        folder.description || 'Organize your notes into structured headers below.';
+
+      // Ensure folder always has at least one default section
+      if (!Array.isArray(folder.sections) || folder.sections.length === 0) {
+        folder.sections = [{ id: 'sec-' + Date.now(), title: 'General Notes', collapsed: false }];
+        persistWorkspace();
+      }
+
+      const folderNotes = appState.notes.filter(n => n.folderId === folder.id);
+      const validSectionIds = new Set(folder.sections.map(s => s.id));
+
+      // Re-home any orphaned notes inside this folder to its first section
+      let repaired = false;
+      folderNotes.forEach(note => {
+        if (!validSectionIds.has(note.sectionId)) {
+          note.sectionId = folder.sections[0].id;
+          repaired = true;
+        }
+      });
+      if (repaired) persistWorkspace();
+
+      const container = document.getElementById('folderSectionsContainer');
+
+      container.innerHTML = folder.sections.map((section, secIndex) => {
+        const secNotes = folderNotes
+          .filter(n => n.sectionId === section.id)
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        return `
+          <div
+            class="section-block rounded-2xl bg-[#fcfaf6] border border-[#e3d9c8] shadow-xs overflow-hidden transition-all"
+            data-section-id="${section.id}"
+          >
+            <!-- Section Header Bar -->
+            <div class="px-4 sm:px-5 py-3 bg-[#f3ede2]/75 border-b border-[#e6ddd0] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <button
+                  type="button"
+                  onclick="toggleSectionCollapse('${folder.id}', '${section.id}')"
+                  class="w-6 h-6 rounded-md hover:bg-[#e5dccd] flex items-center justify-center text-[#6e6052] transition-transform cursor-pointer ${section.collapsed ? '-rotate-90' : ''}"
+                  title="${section.collapsed ? 'Expand section' : 'Collapse section'}"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                  </svg>
+                </button>
+
+                <h3
+                  class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#4a3b2e] truncate cursor-pointer hover:text-[#7c5336]"
+                  onclick="promptRenameSection('${folder.id}', '${section.id}')"
+                  title="Click to rename header"
+                >
+                  ${escapeHtml(section.title)}
+                </h3>
+
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#e8dfd1] text-[#685b4e]">
+                  ${secNotes.length}
+                </span>
+              </div>
+
+              <!-- Section Controls -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="createNewNote('${folder.id}', '${section.id}')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#5c3d28] hover:bg-[#e7decb] transition-colors cursor-pointer"
+                  title="Add note under ${escapeHtml(section.title)}"
+                >
+                  + Note
+                </button>
+
+                <button
+                  type="button"
+                  onclick="promptRenameSection('${folder.id}', '${section.id}')"
+                  class="p-1.5 rounded-lg text-[#7a6d60] hover:bg-[#e7decb] hover:text-[#221d18] text-xs cursor-pointer"
+                  title="Rename header"
+                >✎</button>
+
+                <button
+                  type="button"
+                  ${secIndex === 0 ? 'disabled' : ''}
+                  onclick="moveSection('${folder.id}', '${section.id}', -1)"
+                  class="p-1.5 rounded-lg text-[#7a6d60] hover:bg-[#e7decb] disabled:opacity-30 text-xs cursor-pointer"
+                  title="Move header up"
+                >↑</button>
+
+                <button
+                  type="button"
+                  ${secIndex === folder.sections.length - 1 ? 'disabled' : ''}
+                  onclick="moveSection('${folder.id}', '${section.id}', 1)"
+                  class="p-1.5 rounded-lg text-[#7a6d60] hover:bg-[#e7decb] disabled:opacity-30 text-xs cursor-pointer"
+                  title="Move header down"
+                >↓</button>
+
+                ${folder.sections.length > 1 ? `
+                  <button
+                    type="button"
+                    onclick="confirmDeleteSection('${folder.id}', '${section.id}')"
+                    class="p-1.5 rounded-lg text-[#9c4c40] hover:bg-[#f2dedb] text-xs cursor-pointer"
+                    title="Delete header"
+                  >✕</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Notes Grid inside this Section Header -->
+            <div
+              class="${section.collapsed ? 'hidden' : 'p-4 sm:p-5'} section-dropzone"
+              data-drop-section-id="${section.id}"
+            >
+              ${secNotes.length === 0 ? `
+                <div
+                  onclick="createNewNote('${folder.id}', '${section.id}')"
+                  class="py-6 px-4 rounded-xl border border-dashed border-[#d8cbb8] text-center text-xs text-[#8a7d70] hover:border-[#8f6648] hover:text-[#4a3b2e] hover:bg-[#f6f1e8] transition-all cursor-pointer"
+                >
+                  No notes under <span class="font-semibold">${escapeHtml(section.title)}</span> yet — click to add one or drag a note here.
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  ${secNotes.map(note => {
+                    const tagObj = NOTE_TAG_COLORS.find(t => t.id === note.tagColor) || NOTE_TAG_COLORS[0];
+                    const snippet = extractPlainText(note.content) || 'Empty note...';
+                    return `
+                      <article
+                        draggable="true"
+                        data-note-id="${note.id}"
+                        onclick="openNoteEditor('${note.id}')"
+                        class="note-card group rounded-xl bg-white border border-[#e3d9c8] hover:border-[#b38c6d] p-4 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-h-[138px]"
+                      >
+                        <div>
+                          <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${tagObj.hex};"></span>
+                              <h4 class="font-serif-editorial font-semibold text-base text-[#221d18] truncate group-hover:text-[#6b462b]">
+                                ${escapeHtml(note.title || 'Untitled Note')}
+                              </h4>
+                            </div>
+                          </div>
+                          <p class="text-xs text-[#6c6054] leading-relaxed line-clamp-3">
+                            ${escapeHtml(snippet)}
+                          </p>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-[#f0e9de] flex items-center justify-between gap-2 text-[11px] text-[#8f8275]">
+                          <span>${formatRelativeTime(note.updatedAt)}</span>
+
+                          <!-- Quick Move Section Dropdown -->
+                          <select
+                            onclick="event.stopPropagation()"
+                            onchange="moveNoteToSection('${note.id}', this.value)"
+                            class="max-w-[125px] truncate bg-[#f6f1e8] hover:bg-[#ebe3d5] text-[#57493c] rounded px-1.5 py-0.5 text-[10px] font-medium border border-[#dfd5c5] focus:outline-none cursor-pointer"
+                            title="Move to another header"
+                          >
+                            ${folder.sections.map(s => `
+                              <option value="${s.id}" ${s.id === note.sectionId ? 'selected' : ''}>
+                                ${escapeHtml(s.title)}
+                              </option>
+                            `).join('')}
+                          </select>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bindNoteCardDragAndDrop(folder.id);
+    }
+
+    function bindNoteCardDragAndDrop(folderId) {
+      let draggedNoteId = null;
+      document.querySelectorAll('.note-card[draggable="true"]').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          draggedNoteId = card.dataset.noteId;
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('opacity-50');
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('opacity-50');
+          draggedNoteId = null;
+        });
+      });
+
+      document.querySelectorAll('.section-dropzone').forEach(zone => {
+        zone.addEventListener('dragover', e => {
+          e.preventDefault();
+          zone.classList.add('bg-[#f2ece0]');
+        });
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('bg-[#f2ece0]');
+        });
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          zone.classList.remove('bg-[#f2ece0]');
+          const targetSecId = zone.dataset.dropSectionId;
+          if (!draggedNoteId || !targetSecId) return;
+          moveNoteToSection(draggedNoteId, targetSecId);
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * FOLDER & SECTION HEADER ACTIONS
+     * =========================================================================
+     */
+    function handleFolderCardClick(folderId) {
+      if (appState.arrangeMode) return;
+      appState.activeFolderId = folderId;
+      renderAll();
+    }
+
+    function moveFolder(folderId, delta) {
+      const idx = appState.folders.findIndex(f => f.id === folderId);
+      const target = idx + delta;
+      if (idx < 0 || target < 0 || target >= appState.folders.length) return;
+      const [moved] = appState.folders.splice(idx, 1);
+      appState.folders.splice(target, 0, moved);
+      persistWorkspace();
+      renderAll();
+    }
+
+    function confirmDeleteFolder(folderId) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      const count = appState.notes.filter(n => n.folderId === folderId).length;
+
+      openDialog({
+        heading: 'Delete Folder',
+        body: `Remove "${folder.title}"${count > 0 ? ` and its ${count} note${count === 1 ? '' : 's'}` : ''} from your bookshelf?`,
+        confirmText: 'Delete Folder',
+        onConfirm: () => {
+          appState.folders = appState.folders.filter(f => f.id !== folderId);
+          appState.notes = appState.notes.filter(n => n.folderId !== folderId);
+          if (appState.activeFolderId === folderId) {
+            appState.activeFolderId = null;
+          }
+          persistWorkspace();
+          renderAll();
+          showToast(`Removed "${folder.title}"`);
+        }
+      });
+    }
+
+    function toggleSectionCollapse(folderId, sectionId) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      const sec = folder.sections.find(s => s.id === sectionId);
+      if (!sec) return;
+      sec.collapsed = !sec.collapsed;
+      persistWorkspace();
+      renderAll();
+    }
+
+    function promptRenameSection(folderId, sectionId) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      const sec = folder?.sections.find(s => s.id === sectionId);
+      if (!sec) return;
+
+      openDialog({
+        heading: 'Rename Section Header',
+        body: 'Enter a clear header title to group notes inside this folder:',
+        showInput: true,
+        defaultValue: sec.title,
+        confirmText: 'Save Header',
+        onConfirm: (val) => {
+          const trimmed = val.trim();
+          if (trimmed) {
+            sec.title = trimmed;
+            persistWorkspace();
+            renderAll();
+            showToast('Header renamed');
+          }
+        }
+      });
+    }
+
+    function moveSection(folderId, sectionId, delta) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      const idx = folder.sections.findIndex(s => s.id === sectionId);
+      const target = idx + delta;
+      if (idx < 0 || target < 0 || target >= folder.sections.length) return;
+      const [moved] = folder.sections.splice(idx, 1);
+      folder.sections.splice(target, 0, moved);
+      persistWorkspace();
+      renderAll();
+    }
+
+    function confirmDeleteSection(folderId, sectionId) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      if (!folder || folder.sections.length <= 1) return;
+      const sec = folder.sections.find(s => s.id === sectionId);
+      if (!sec) return;
+
+      const fallbackSec = folder.sections.find(s => s.id !== sectionId);
+      const notesInSec = appState.notes.filter(n => n.folderId === folderId && n.sectionId === sectionId);
+
+      openDialog({
+        heading: 'Delete Section Header',
+        body: notesInSec.length > 0
+          ? `Delete "${sec.title}"? Its ${notesInSec.length} note(s) will be moved safely under "${fallbackSec.title}".`
+          : `Remove empty header "${sec.title}"?`,
+        confirmText: 'Remove Header',
+        onConfirm: () => {
+          notesInSec.forEach(n => { n.sectionId = fallbackSec.id; });
+          folder.sections = folder.sections.filter(s => s.id !== sectionId);
+          persistWorkspace();
+          renderAll();
+          showToast('Section removed');
+        }
+      });
+    }
+
+    function moveNoteToSection(noteId, targetSectionId) {
+      const note = appState.notes.find(n => n.id === noteId);
+      if (!note || note.sectionId === targetSectionId) return;
+      note.sectionId = targetSectionId;
+      note.updatedAt = Date.now();
+      persistWorkspace();
+      renderAll();
+      showToast('Moved note to section');
+    }
+
+    /**
+     * =========================================================================
+     * NOTE EDITOR LOGIC & AUTO-SAVE
+     * =========================================================================
+     */
+    function createNewNote(folderId = null, sectionId = null) {
+      // Ensure at least one folder exists
+      if (appState.folders.length === 0) {
+        const defaultFolder = {
+          id: 'fld-' + Date.now(),
+          title: 'General Notes',
+          description: 'Quick notes and thoughts',
+          themeId: 'sage',
+          icon: '🖋️',
+          sections: [{ id: 'sec-' + Date.now(), title: 'Notes', collapsed: false }]
+        };
+        appState.folders.push(defaultFolder);
+      }
+
+      const targetFolder = appState.folders.find(f => f.id === (folderId || appState.activeFolderId)) || appState.folders[0];
+      if (!targetFolder.sections || targetFolder.sections.length === 0) {
+        targetFolder.sections = [{ id: 'sec-' + Date.now(), title: 'General', collapsed: false }];
+      }
+      const targetSection = targetFolder.sections.find(s => s.id === sectionId) || targetFolder.sections[0];
+
+      const newNote = {
+        id: 'note-' + Date.now(),
+        folderId: targetFolder.id,
+        sectionId: targetSection.id,
+        title: '',
+        tagColor: 'none',
+        updatedAt: Date.now(),
+        content: ''
+      };
+
+      appState.notes.unshift(newNote);
+      persistWorkspace();
+      renderAll();
+      openNoteEditor(newNote.id);
+    }
+
+    function openNoteEditor(noteId) {
+      const note = appState.notes.find(n => n.id === noteId);
+      if (!note) return;
+
+      appState.activeNoteId = note.id;
+
+      // Populate Folder Dropdown
+      const folderSelect = document.getElementById('editorFolderSelect');
+      folderSelect.innerHTML = appState.folders.map(f => `
+        <option value="${f.id}" ${f.id === note.folderId ? 'selected' : ''}>
+          ${escapeHtml(f.icon || '📁')} ${escapeHtml(f.title)}
+        </option>
+      `).join('');
+
+      populateEditorSections(note.folderId, note.sectionId);
+      renderEditorTagDots(note.tagColor || 'none');
+
+      document.getElementById('editorNoteTitle').value = note.title || '';
+      document.getElementById('editorNoteMeta').textContent = `Last edited ${formatRelativeTime(note.updatedAt)}`;
+
+      const canvas = document.getElementById('noteEditorCanvas');
+      canvas.innerHTML = note.content || '';
+      syncEditorCheckboxes(canvas);
+
+      const modal = document.getElementById('noteEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (!note.title) {
+        document.getElementById('editorNoteTitle').focus();
+      } else {
+        canvas.focus();
+      }
+    }
+
+    function populateEditorSections(folderId, selectedSectionId) {
+      const folder = appState.folders.find(f => f.id === folderId);
+      const sectionSelect = document.getElementById('editorSectionSelect');
+      if (!folder) return;
+
+      sectionSelect.innerHTML = folder.sections.map(s => `
+        <option value="${s.id}" ${s.id === selectedSectionId ? 'selected' : ''}>
+          ${escapeHtml(s.title)}
+        </option>
+      `).join('');
+    }
+
+    function renderEditorTagDots(activeColor) {
+      const container = document.getElementById('editorTagDots');
+      container.innerHTML = NOTE_TAG_COLORS.map(tag => {
+        const selected = tag.id === activeColor;
+        return `
+          <button
+            type="button"
+            onclick="setNoteTagColor('${tag.id}')"
+            class="w-4 h-4 rounded-full transition-transform cursor-pointer ${selected ? 'scale-125 ring-2 ring-offset-1 ring-[#5c3d28]' : 'opacity-70 hover:opacity-100'}"
+            style="background-color: ${tag.hex};"
+            title="Tag: ${tag.label}"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function setNoteTagColor(colorId) {
+      const note = appState.notes.find(n => n.id === appState.activeNoteId);
+      if (!note) return;
+      note.tagColor = colorId;
+      note.updatedAt = Date.now();
+      renderEditorTagDots(colorId);
+      triggerAutoSave();
+    }
+
+    let autoSaveTimer = null;
+    function triggerAutoSave() {
+      const statusEl = document.getElementById('editorSaveStatus');
+      statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Saving...`;
+
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        const note = appState.notes.find(n => n.id === appState.activeNoteId);
+        if (!note) return;
+
+        note.title = document.getElementById('editorNoteTitle').value.trim();
+        note.content = document.getElementById('noteEditorCanvas').innerHTML;
+        note.updatedAt = Date.now();
+
+        persistWorkspace();
+        document.getElementById('editorNoteMeta').textContent = 'Last edited just now';
+        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Saved`;
+      }, 280);
+    }
+
+    function closeNoteEditor() {
+      // Flush immediate save before closing
+      if (appState.activeNoteId) {
+        const note = appState.notes.find(n => n.id === appState.activeNoteId);
+        if (note) {
+          note.title = document.getElementById('editorNoteTitle').value.trim();
+          note.content = document.getElementById('noteEditorCanvas').innerHTML;
+          persistWorkspace();
+        }
+      }
+      appState.activeNoteId = null;
+      const modal = document.getElementById('noteEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderAll();
+    }
+
+    function syncEditorCheckboxes(container) {
+      container.querySelectorAll('.todo-checkbox').forEach(cb => {
+        const textSpan = cb.nextElementSibling;
+        if (cb.hasAttribute('checked')) {
+          cb.checked = true;
+          if (textSpan) textSpan.classList.add('completed');
+        }
+        cb.onchange = () => {
+          if (cb.checked) {
+            cb.setAttribute('checked', 'checked');
+            if (textSpan) textSpan.classList.add('completed');
+          } else {
+            cb.removeAttribute('checked');
+            if (textSpan) textSpan.classList.remove('completed');
+          }
+          triggerAutoSave();
+        };
+      });
+    }
+
+    /**
+     * =========================================================================
+     * FOLDER CREATION / CUSTOMIZATION MODAL
+     * =========================================================================
+     */
+    function openFolderModal(folderId = null) {
+      appState.editingFolderId = folderId;
+      const folder = folderId ? appState.folders.find(f => f.id === folderId) : null;
+
+      document.getElementById('folderModalTitle').textContent = folder ? 'Customize Folder' : 'New Archival Folder';
+      document.getElementById('saveFolderSubmitBtn').textContent = folder ? 'Save Changes' : 'Create Folder';
+      document.getElementById('folderTitleInput').value = folder ? folder.title : '';
+      document.getElementById('folderDescInput').value = folder ? (folder.description || '') : '';
+
+      appState.selectedFolderTheme = folder ? folder.themeId : FOLDER_THEMES[0].id;
+      appState.selectedFolderIcon = folder ? (folder.icon || '📁') : FOLDER_ICONS[0];
+
+      renderFolderModalPickers();
+
+      const modal = document.getElementById('folderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('folderTitleInput').focus();
+    }
+
+    function closeFolderModal() {
+      const modal = document.getElementById('folderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.editingFolderId = null;
+    }
+
+    function renderFolderModalPickers() {
+      const colorPicker = document.getElementById('folderColorPicker');
+      colorPicker.innerHTML = FOLDER_THEMES.map(theme => {
+        const selected = theme.id === appState.selectedFolderTheme;
+        return `
+          <button
+            type="button"
+            onclick="selectFolderTheme('${theme.id}')"
+            class="h-9 rounded-lg border transition-all cursor-pointer ${selected ? 'ring-2 ring-offset-2 ring-[#5c3d28] scale-105 border-black/30' : 'border-black/15 opacity-85 hover:opacity-100'}"
+            style="background-color: ${theme.bg};"
+            title="${theme.label}"
+          ></button>
+        `;
+      }).join('');
+
+      const iconPicker = document.getElementById('folderIconPicker');
+      iconPicker.innerHTML = FOLDER_ICONS.map(icon => {
+        const selected = icon === appState.selectedFolderIcon;
+        return `
+          <button
+            type="button"
+            onclick="selectFolderIcon('${icon}')"
+            class="w-9 h-9 rounded-lg border text-base flex items-center justify-center transition-all cursor-pointer ${selected ? 'bg-[#5c3d28] text-white border-[#5c3d28] scale-105' : 'bg-white border-[#d4c6b2] hover:bg-[#f2ece2]'}"
+          >${icon}</button>
+        `;
+      }).join('');
+    }
+
+    function selectFolderTheme(themeId) {
+      appState.selectedFolderTheme = themeId;
+      renderFolderModalPickers();
+    }
+
+    function selectFolderIcon(icon) {
+      appState.selectedFolderIcon = icon;
+      renderFolderModalPickers();
+    }
+
+    /**
+     * =========================================================================
+     * GLOBAL INSTANT SEARCH ACROSS FOLDERS, HEADERS & NOTES
+     * =========================================================================
+     */
+    function performGlobalSearch(query, resultsContainer) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        resultsContainer.classList.add('hidden');
+        resultsContainer.innerHTML = '';
+        return;
+      }
+
+      const matchingFolders = appState.folders.filter(f =>
+        f.title.toLowerCase().includes(q) ||
+        (f.description && f.description.toLowerCase().includes(q)) ||
+        f.sections.some(s => s.title.toLowerCase().includes(q))
+      );
+
+      const matchingNotes = appState.notes.filter(n => {
+        const plain = extractPlainText(n.content).toLowerCase();
+        return (n.title && n.title.toLowerCase().includes(q)) || plain.includes(q);
+      });
+
+      if (matchingFolders.length === 0 && matchingNotes.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="p-4 text-center text-xs text-[#8a7d70]">
+            No folders, headers, or notes matching "${escapeHtml(query)}"
+          </div>
+        `;
+        resultsContainer.classList.remove('hidden');
+        return;
+      }
+
+      let html = '';
+
+      if (matchingFolders.length > 0) {
+        html += `<div class="px-3 py-1.5 bg-[#f5efe6] text-[10px] font-bold uppercase tracking-wider text-[#75695d]">Folders &amp; Headers</div>`;
+        html += matchingFolders.map(f => {
+          const theme = FOLDER_THEMES.find(t => t.id === f.themeId) || FOLDER_THEMES[0];
+          return `
+            <button
+              type="button"
+              onclick="jumpToFolder('${f.id}')"
+              class="w-full text-left px-3.5 py-2.5 hover:bg-[#f2ece2] flex items-center gap-2.5 border-b border-[#efe8dc] cursor-pointer"
+            >
+              <span class="w-6 h-6 rounded flex items-center justify-center text-xs" style="background:${theme.bg}; color:${theme.text};">${escapeHtml(f.icon || '📁')}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold text-[#221d18] truncate">${escapeHtml(f.title)}</div>
+                <div class="text-[10px] text-[#7c6f62] truncate">${escapeHtml(f.sections.map(s => s.title).join(' • '))}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (matchingNotes.length > 0) {
+        html += `<div class="px-3 py-1.5 bg-[#f5efe6] text-[10px] font-bold uppercase tracking-wider text-[#75695d]">Notes</div>`;
+        html += matchingNotes.map(n => {
+          const folder = appState.folders.find(f => f.id === n.folderId);
+          const section = folder?.sections.find(s => s.id === n.sectionId);
+          return `
+            <button
+              type="button"
+              onclick="jumpToNote('${n.id}')"
+              class="w-full text-left px-3.5 py-2.5 hover:bg-[#f2ece2] border-b border-[#efe8dc] cursor-pointer"
+            >
+              <div class="text-xs font-semibold text-[#221d18] truncate">${escapeHtml(n.title || 'Untitled Note')}</div>
+              <div class="text-[10px] text-[#7c6f62] truncate mt-0.5">
+                ${escapeHtml(folder?.title || 'Folder')} › ${escapeHtml(section?.title || 'Section')} — ${escapeHtml(extractPlainText(n.content).slice(0, 65))}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      resultsContainer.innerHTML = html;
+      resultsContainer.classList.remove('hidden');
+    }
+
+    function jumpToFolder(folderId) {
+      clearAllSearchUI();
+      appState.arrangeMode = false;
+      appState.activeFolderId = folderId;
+      renderAll();
+    }
+
+    function jumpToNote(noteId) {
+      const note = appState.notes.find(n => n.id === noteId);
+      if (!note) return;
+      clearAllSearchUI();
+      appState.arrangeMode = false;
+      appState.activeFolderId = note.folderId;
+      renderAll();
+      openNoteEditor(note.id);
+    }
+
+    function clearAllSearchUI() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      document.getElementById('mobileSearchInput').value = '';
+      document.getElementById('mobileSearchResults').classList.add('hidden');
+      document.getElementById('mobileSearchBar').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * EXPORT & IMPORT BACKUP
+     * =========================================================================
+     */
+    function exportWorkspaceJson() {
+      const payload = {
+        app: 'Folio Studio',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        title: appState.title,
+        folders: appState.folders,
+        notes: appState.notes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `folio-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Library exported as JSON');
+    }
+
+    async function importWorkspaceJson(file) {
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data || !Array.isArray(data.folders) || !Array.isArray(data.notes)) {
+          throw new Error('Invalid Folio backup file format.');
+        }
+        appState.title = data.title || 'Folio Studio';
+        appState.folders = data.folders;
+        appState.notes = data.notes;
+        appState.activeFolderId = null;
+        await persistWorkspace();
+        renderAll();
+        showToast(`Imported ${data.folders.length} folders & ${data.notes.length} notes`);
+      } catch (err) {
+        showToast('Could not import file: ' + err.message);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * UTILITIES: DIALOG, TOAST, HTML SANITIZATION & DATES
+     * =========================================================================
+     */
+    function openDialog({ heading, body, showInput = false, defaultValue = '', confirmText = 'Confirm', onConfirm }) {
+      const modal = document.getElementById('customDialogModal');
+      const input = document.getElementById('dialogPromptInput');
+      document.getElementById('dialogHeading').textContent = heading;
+      document.getElementById('dialogBodyText').textContent = body;
+      document.getElementById('dialogConfirmAction').textContent = confirmText;
+
+      if (showInput) {
+        input.classList.remove('hidden');
+        input.value = defaultValue;
+      } else {
+        input.classList.add('hidden');
+      }
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('dialogCancelAction').onclick = close;
+      document.getElementById('dialogConfirmAction').onclick = () => {
+        const val = input.value;
+        close();
+        if (onConfirm) onConfirm(val);
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (showInput) {
+        input.focus();
+        input.select();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastContainer');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function extractPlainText(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function formatRelativeTime(timestamp) {
+      if (!timestamp) return 'Just now';
+      const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+      if (diffSec < 60) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDays = Math.floor(diffHr / 24);
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS & BOOTSTRAP
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadWorkspace();
+      renderAll();
+
+      // Workspace Title Rename
+      document.getElementById('workspaceTitle').addEventListener('click', () => {
+        openDialog({
+          heading: 'Rename Studio Workspace',
+          body: 'Give your visual bookshelf workspace a personal title:',
+          showInput: true,
+          defaultValue: appState.title,
+          confirmText: 'Save Title',
+          onConfirm: (newTitle) => {
+            const trimmed = newTitle.trim();
+            if (trimmed) {
+              appState.title = trimmed;
+              persistWorkspace();
+              renderAll();
+              showToast('Workspace renamed');
+            }
+          }
+        });
+      });
+
+      // Back to Shelves Breadcrumb
+      document.getElementById('backToShelvesBtn').addEventListener('click', () => {
+        appState.activeFolderId = null;
+        renderAll();
+      });
+
+      // Arrange Mode Toggle
+      document.getElementById('arrangeToggleBtn').addEventListener('click', () => {
+        appState.arrangeMode = !appState.arrangeMode;
+        renderAll();
+      });
+
+      // New Folder & Quick Note
+      document.getElementById('newFolderBtn').addEventListener('click', () => openFolderModal());
+      document.getElementById('quickNoteBtn').addEventListener('click', () => createNewNote());
+
+      // Inside Folder Actions
+      document.getElementById('activeFolderTitle').addEventListener('click', () => {
+        if (appState.activeFolderId) openFolderModal(appState.activeFolderId);
+      });
+      document.getElementById('editActiveFolderBtn').addEventListener('click', () => {
+        if (appState.activeFolderId) openFolderModal(appState.activeFolderId);
+      });
+      document.getElementById('newNoteInFolderBtn').addEventListener('click', () => {
+        if (appState.activeFolderId) createNewNote(appState.activeFolderId);
+      });
+      document.getElementById('addSectionHeaderBtn').addEventListener('click', () => {
+        const folder = appState.folders.find(f => f.id === appState.activeFolderId);
+        if (!folder) return;
+        openDialog({
+          heading: 'New Section Header',
+          body: `Create a new section header inside "${folder.title}":`,
+          showInput: true,
+          defaultValue: '',
+          confirmText: 'Add Header',
+          onConfirm: (title) => {
+            const trimmed = title.trim();
+            if (trimmed) {
+              folder.sections.push({
+                id: 'sec-' + Date.now(),
+                title: trimmed,
+                collapsed: false
+              });
+              persistWorkspace();
+              renderAll();
+              showToast(`Added "${trimmed}" header`);
+            }
+          }
+        });
+      });
+
+      // Folder Modal Submit
+      document.getElementById('closeFolderModalBtn').addEventListener('click', closeFolderModal);
+      document.getElementById('cancelFolderModalBtn').addEventListener('click', closeFolderModal);
+      document.getElementById('folderForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('folderTitleInput').value.trim();
+        if (!title) return;
+        const description = document.getElementById('folderDescInput').value.trim();
+
+        if (appState.editingFolderId) {
+          const existing = appState.folders.find(f => f.id === appState.editingFolderId);
+          if (existing) {
+            existing.title = title;
+            existing.description = description;
+            existing.themeId = appState.selectedFolderTheme;
+            existing.icon = appState.selectedFolderIcon;
+            showToast(`Updated "${title}"`);
+          }
+        } else {
+          const newFolder = {
+            id: 'fld-' + Date.now(),
+            title,
+            description,
+            themeId: appState.selectedFolderTheme,
+            icon: appState.selectedFolderIcon,
+            sections: [
+              { id: 'sec-' + Date.now() + '-1', title: 'Priority & Pinboard', collapsed: false },
+              { id: 'sec-' + Date.now() + '-2', title: 'Notes & Drafts', collapsed: false }
+            ]
+          };
+          appState.folders.push(newFolder);
+          showToast(`Placed "${title}" on shelf`);
+        }
+
+        persistWorkspace();
+        closeFolderModal();
+        renderAll();
+      });
+
+      // Note Editor Events
+      document.getElementById('closeNoteEditorBtn').addEventListener('click', closeNoteEditor);
+      document.getElementById('editorNoteTitle').addEventListener('input', triggerAutoSave);
+      document.getElementById('noteEditorCanvas').addEventListener('input', triggerAutoSave);
+
+      document.getElementById('editorFolderSelect').addEventListener('change', e => {
+        const note = appState.notes.find(n => n.id === appState.activeNoteId);
+        const targetFolder = appState.folders.find(f => f.id === e.target.value);
+        if (!note || !targetFolder) return;
+
+        note.folderId = targetFolder.id;
+        note.sectionId = targetFolder.sections[0]?.id || '';
+        populateEditorSections(targetFolder.id, note.sectionId);
+        triggerAutoSave();
+        showToast(`Moved to ${targetFolder.title}`);
+      });
+
+      document.getElementById('editorSectionSelect').addEventListener('change', e => {
+        const note = appState.notes.find(n => n.id === appState.activeNoteId);
+        if (!note) return;
+        note.sectionId = e.target.value;
+        triggerAutoSave();
+      });
+
+      document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+        const note = appState.notes.find(n => n.id === appState.activeNoteId);
+        if (!note) return;
+        openDialog({
+          heading: 'Delete Note',
+          body: `Permanently delete "${note.title || 'Untitled Note'}"?`,
+          confirmText: 'Delete Note',
+          onConfirm: () => {
+            appState.notes = appState.notes.filter(n => n.id !== note.id);
+            appState.activeNoteId = null;
+            persistWorkspace();
+            const modal = document.getElementById('noteEditorModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            renderAll();
+            showToast('Note deleted');
+          }
+        });
+      });
+
+      // Rich Text Formatting Toolbar Commands
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.dataset.cmd;
+          const canvas = document.getElementById('noteEditorCanvas');
+          canvas.focus();
+
+          if (cmd === 'heading') {
+            document.execCommand('formatBlock', false, '<h2>');
+          } else if (cmd === 'blockquote') {
+            document.execCommand('formatBlock', false, '<blockquote>');
+          } else {
+            document.execCommand(cmd, false, null);
+          }
+          triggerAutoSave();
+        });
+      });
+
+      document.getElementById('insertChecklistBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('noteEditorCanvas');
+        canvas.focus();
+        const rowHtml = `<div class="todo-item-row"><input type="checkbox" class="todo-checkbox"><span class="todo-text">Action item...</span></div><p><br></p>`;
+        document.execCommand('insertHTML', false, rowHtml);
+        syncEditorCheckboxes(canvas);
+        triggerAutoSave();
+      });
+
+      // Search Listeners (Desktop & Mobile)
+      const desktopSearch = document.getElementById('globalSearchInput');
+      const desktopResults = document.getElementById('searchResultsDropdown');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      desktopSearch.addEventListener('input', e => {
+        const val = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !val);
+        performGlobalSearch(val, desktopResults);
+      });
+
+      clearSearchBtn.addEventListener('click', clearAllSearchUI);
+
+      document.getElementById('mobileSearchToggleBtn').addEventListener('click', () => {
+        const bar = document.getElementById('mobileSearchBar');
+        bar.classList.toggle('hidden');
+        if (!bar.classList.contains('hidden')) {
+          document.getElementById('mobileSearchInput').focus();
+        }
+      });
+
+      document.getElementById('mobileSearchInput').addEventListener('input', e => {
+        performGlobalSearch(e.target.value, document.getElementById('mobileSearchResults'));
+      });
+
+      // Backup Dropdown Menu
+      const backupBtn = document.getElementById('backupMenuBtn');
+      const backupDropdown = document.getElementById('backupDropdown');
+      backupBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        backupDropdown.classList.toggle('hidden');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        backupDropdown.classList.add('hidden');
+        exportWorkspaceJson();
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        backupDropdown.classList.add('hidden');
+        const file = e.target.files?.[0];
+        if (file) importWorkspaceJson(file);
+        e.target.value = '';
+      });
+
+      // Close popovers & modals cleanly
+      document.addEventListener('click', e => {
+        if (!backupDropdown.contains(e.target) && e.target !== backupBtn) {
+          backupDropdown.classList.add('hidden');
+        }
+        if (!desktopResults.contains(e.target) && e.target !== desktopSearch) {
+          desktopResults.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (appState.activeNoteId) closeNoteEditor();
+          closeFolderModal();
+          desktopResults.classList.add('hidden');
+        }
+      });
+
+      // Responsive shelf column recalculation
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (!appState.activeFolderId) renderAll();
+        }, 120);
+      });
+    });
+  </script>
+</body>
+</html>
