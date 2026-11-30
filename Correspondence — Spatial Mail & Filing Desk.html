@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Correspondence — Spatial Mail &amp; Filing Desk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --walnut-dark: #22130b;
+      --walnut-mid: #3d2416;
+      --walnut-light: #5a3723;
+      --leather-green: #1b3227;
+      --brass-light: #edd28c;
+      --brass-mid: #c59b43;
+      --brass-dark: #88631d;
+      --post-red: #dc2626;
+      --post-blue: #1d4ed8;
+      --post-bg: #eef1f5;
+      --post-surface: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--walnut-dark);
+      font-family: 'Lora', Georgia, serif;
+      overscroll-behavior: none;
+      transition: background-color 0.28s ease;
+    }
+
+    body.theme-post {
+      background-color: #dbe2ea;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-playfair {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    body.theme-post .font-playfair {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.015em;
+    }
+
+    .font-postmark {
+      font-family: 'Courier Prime', monospace;
+    }
+
+    /* Classic Red-White-Blue Airmail Diagonal Stripe Pattern */
+    .airmail-stripes {
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px,
+        #dc2626 10px,
+        #ffffff 10px,
+        #ffffff 18px,
+        #1d4ed8 18px,
+        #1d4ed8 28px,
+        #ffffff 28px,
+        #ffffff 36px
+      );
+    }
+
+    .airmail-stripes-thin {
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px,
+        #dc2626 6px,
+        #ffffff 6px,
+        #ffffff 11px,
+        #1d4ed8 11px,
+        #1d4ed8 17px,
+        #ffffff 17px,
+        #ffffff 22px
+      );
+    }
+
+    /* Rich Mahogany & Walnut Frame (Executive Study) */
+    .walnut-surface {
+      background-color: var(--walnut-mid);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 185, 0.09), rgba(15, 8, 4, 0.6)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(20, 10, 5, 0.16) 0px,
+          rgba(20, 10, 5, 0.16) 2px,
+          transparent 2px,
+          transparent 10px
+        );
+    }
+
+    body.theme-post .walnut-surface {
+      background-color: #e2e8f0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Hunter-Green Leather Writing Slope Blotter (Executive Study) */
+    .leather-blotter {
+      background-color: var(--leather-green);
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.05) 0%, rgba(6, 14, 10, 0.52) 100%),
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+      background-size: 100% 100%, 4px 4px;
+      box-shadow:
+        inset 0 0 28px rgba(4, 10, 7, 0.85),
+        inset 0 0 0 4px #13241c,
+        inset 0 0 0 6px rgba(197, 155, 67, 0.35);
+      touch-action: none;
+      transition: background-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    /* Modern Post Office Architectural Sorting Counter */
+    body.theme-post .leather-blotter {
+      background-color: #f4f6f9;
+      background-image:
+        linear-gradient(to right, rgba(30, 58, 138, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #ffffff 0%, #e9eef5 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      box-shadow:
+        inset 0 2px 14px rgba(15, 23, 42, 0.08),
+        0 4px 20px rgba(15, 23, 42, 0.08);
+      padding: 6px;
+    }
+
+    /* Tactile Brass Hardware vs Modern Postal Primary Button */
+    .brass-hardware {
+      background: linear-gradient(145deg, var(--brass-light) 0%, var(--brass-mid) 52%, var(--brass-dark) 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.7),
+        0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-post .brass-hardware {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.32);
+    }
+
+    /* Brass Corner Brackets (Hidden in Post Office theme where airmail border frames desk) */
+    .brass-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    body.theme-post .brass-corner {
+      display: none;
+    }
+    .brass-corner::before,
+    .brass-corner::after {
+      content: '';
+      position: absolute;
+      background: linear-gradient(135deg, #edd28c, #9e7526);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+    .brass-tl { top: 8px; left: 8px; }
+    .brass-tl::before { top: 0; left: 0; width: 22px; height: 4px; border-radius: 2px; }
+    .brass-tl::after { top: 0; left: 0; width: 4px; height: 22px; border-radius: 2px; }
+
+    .brass-tr { top: 8px; right: 8px; }
+    .brass-tr::before { top: 0; right: 0; width: 22px; height: 4px; border-radius: 2px; }
+    .brass-tr::after { top: 0; right: 0; width: 4px; height: 22px; border-radius: 2px; }
+
+    .brass-bl { bottom: 8px; left: 8px; }
+    .brass-bl::before { bottom: 0; left: 0; width: 22px; height: 4px; border-radius: 2px; }
+    .brass-bl::after { bottom: 0; left: 0; width: 4px; height: 22px; border-radius: 2px; }
+
+    .brass-br { bottom: 8px; right: 8px; }
+    .brass-br::before { bottom: 0; right: 0; width: 22px; height: 4px; border-radius: 2px; }
+    .brass-br::after { bottom: 0; right: 0; width: 4px; height: 22px; border-radius: 2px; }
+
+    /* Stationery Sheets */
+    .stationery-card {
+      box-shadow:
+        0 10px 24px rgba(6, 12, 9, 0.55),
+        0 2px 6px rgba(6, 12, 9, 0.35);
+      transition: box-shadow 0.15s ease, transform 0.15s ease, opacity 0.2s ease;
+      touch-action: none;
+    }
+
+    body.theme-post .stationery-card {
+      box-shadow:
+        0 10px 25px rgba(15, 23, 42, 0.13),
+        0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+
+    .stationery-card.is-dragging {
+      box-shadow:
+        0 24px 44px rgba(4, 8, 6, 0.78),
+        0 8px 16px rgba(4, 8, 6, 0.45);
+      transform: scale(1.03) rotate(1.1deg);
+      z-index: 9999 !important;
+      transition: none;
+    }
+
+    body.theme-post .stationery-card.is-dragging {
+      box-shadow:
+        0 22px 40px rgba(15, 23, 42, 0.26),
+        0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    .ruled-paper {
+      background-image: linear-gradient(to bottom, transparent 23px, rgba(120, 113, 108, 0.15) 24px);
+      background-size: 100% 24px;
+      line-height: 24px;
+    }
+
+    body.theme-post .ruled-paper {
+      background-image: linear-gradient(to bottom, transparent 23px, rgba(37, 99, 235, 0.11) 24px);
+    }
+
+    .drag-handle-bar {
+      touch-action: none;
+      cursor: grab;
+    }
+    .drag-handle-bar:active {
+      cursor: grabbing;
+    }
+
+    /* Sealed Envelope */
+    .sealed-envelope {
+      background: linear-gradient(165deg, #f9f2e3 0%, #ead9ba 100%);
+      box-shadow:
+        0 5px 14px rgba(10, 6, 3, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    body.theme-post .sealed-envelope {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.1),
+        inset 0 1px 0 #ffffff;
+    }
+    .sealed-envelope:active {
+      transform: scale(0.97);
+    }
+
+    /* Smooth Vertical Touch Scrolling Inside Overlay Panels */
+    .tray-scroll-area {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Wooden Drawer Front vs Modern Postal Sorting Slot */
+    .wood-drawer-face {
+      background: linear-gradient(180deg, #68442e 0%, #523422 55%, #3f2617 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 190, 0.22),
+        inset 0 -2px 4px rgba(15, 8, 4, 0.6),
+        0 4px 10px rgba(10, 5, 2, 0.45);
+    }
+
+    body.theme-post .wood-drawer-face {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Collapsible Panel Smooth Slide Transitions */
+    .panel-collapsible {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .panel-collapsible.panel-hidden-left {
+      opacity: 0;
+      transform: translateX(-28px) scale(0.97);
+      pointer-events: none;
+    }
+    .panel-collapsible.panel-hidden-right {
+      opacity: 0;
+      transform: translateX(28px) scale(0.97);
+      pointer-events: none;
+    }
+
+    /* Animations */
+    @keyframes unfoldSheet {
+      0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(20px) rotate(-2deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.02) translateY(-2px) rotate(0.5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotate(0deg);
+      }
+    }
+    .animate-unfold {
+      animation: unfoldSheet 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes waxCrack {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25) rotate(-8deg); }
+      100% { transform: scale(0) rotate(16deg); opacity: 0; }
+    }
+    .animate-wax-crack {
+      animation: waxCrack 0.26s ease-out forwards;
+    }
+
+    @keyframes shredStripFall {
+      0% {
+        transform: translateY(-10px) scaleY(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(44px) scaleY(0.15);
+        opacity: 0;
+      }
+    }
+    .shred-strip-item {
+      animation: shredStripFall 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes dockPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .dock-target-hover {
+      animation: dockPulse 0.6s infinite ease-in-out;
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.55) !important;
+    }
+    body.theme-post .dock-target-hover {
+      box-shadow: 0 0 0 2px #dc2626, 0 0 18px rgba(220, 38, 38, 0.38) !important;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.08);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col walnut-surface text-stone-900 select-none">
+
+  <!-- TOP HEADER BAR -->
+  <header id="top-header" class="h-14 px-2.5 sm:px-4 bg-[#24140b]/95 border-b border-amber-800/60 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30 shadow-md transition-colors duration-300">
+    <!-- Brand -->
+    <div class="flex items-center gap-2 min-w-0">
+      <div id="brand-icon-box" class="w-8 h-8 rounded-lg brass-hardware text-stone-950 flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+      </div>
+      <div class="min-w-0 hidden xs:block sm:block">
+        <h1 id="brand-title" class="font-playfair font-bold text-amber-50 text-sm sm:text-base leading-none truncate">Correspondence</h1>
+        <p id="brand-subtitle" class="font-postmark text-[9px] uppercase tracking-widest text-amber-300/70 mt-0.5 truncate">Executive Study</p>
+      </div>
+    </div>
+
+    <!-- CENTER: VISUAL CLEARANCE PANEL TOGGLES (INBOX & CABINET) + THEME SWITCHER -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- Inbox Visibility Toggle Button -->
+      <button
+        id="header-inbox-toggle"
+        type="button"
+        title="Toggle Incoming Mail Tray (Shortcut: I)"
+        class="h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition active:scale-95"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        <span class="hidden md:inline">Inbox</span>
+        <span id="header-inbox-badge" class="font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+      </button>
+
+      <!-- Cabinet Visibility Toggle Button (Also acts as a drag-and-drop target when cabinet is hidden!) -->
+      <button
+        id="header-cabinet-toggle"
+        type="button"
+        title="Toggle Filing Cabinet (Shortcut: F) — or drop a letter here to file"
+        class="h-8 px-2 sm:px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition active:scale-95"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="3" y1="15" x2="21" y2="15"/>
+        </svg>
+        <span class="hidden md:inline">Cabinet</span>
+        <span id="header-cabinet-badge" class="font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+      </button>
+
+      <!-- Sleek Theme Switcher Pill: Executive Study vs. Modern Post Office -->
+      <div
+        id="theme-switcher-pill"
+        class="flex items-center p-0.5 rounded-lg border bg-black/25 border-amber-800/60"
+        role="group"
+        aria-label="Workspace Theme"
+      >
+        <button
+          id="theme-study-btn"
+          type="button"
+          class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold transition flex items-center gap-1"
+          title="Executive Study Theme"
+        >
+          <span>&#128367;</span>
+          <span class="hidden sm:inline">Study</span>
+        </button>
+        <button
+          id="theme-post-btn"
+          type="button"
+          class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold transition flex items-center gap-1"
+          title="Modern Post Office (Par Avion) Theme"
+        >
+          <span>&#9992;</span>
+          <span class="hidden sm:inline">Post Office</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Header Controls -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <!-- Spotlight Search Toggle -->
+      <button
+        id="search-toggle-btn"
+        type="button"
+        class="w-8 h-8 rounded-lg border flex items-center justify-center transition"
+        aria-label="Search correspondence"
+        title="Search letters"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </button>
+
+      <!-- Web Audio Sound Toggle -->
+      <button
+        id="sound-toggle-btn"
+        type="button"
+        class="w-8 h-8 rounded-lg border flex items-center justify-center transition"
+        aria-label="Toggle sound effects"
+        title="Toggle tactile sounds"
+      >
+        <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <svg id="sound-off-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- Primary Quick Action: + Post Note -->
+      <button
+        id="open-composer-btn"
+        type="button"
+        class="h-8 px-2.5 sm:px-3 rounded-lg brass-hardware text-stone-950 font-bold text-xs flex items-center gap-1 active:scale-95 transition"
+      >
+        <span class="text-sm leading-none">+</span>
+        <span>Post</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- COLLAPSIBLE SPOTLIGHT SEARCH BAR -->
+  <div id="search-bar-drawer" class="hidden bg-[#2c190e] border-b border-amber-800/60 px-3 py-2 z-30 shrink-0">
+    <div class="relative flex items-center max-w-2xl mx-auto">
+      <input
+        id="search-input"
+        type="text"
+        autocomplete="off"
+        placeholder="Filter letters across desk, tray & cabinet..."
+        class="w-full pl-3 pr-8 py-1.5 rounded-lg bg-[#fbf6ec] text-stone-900 text-xs placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+      />
+      <button id="close-search-btn" type="button" class="absolute right-2 text-stone-500 hover:text-stone-900 font-bold text-sm px-1">&times;</button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE: LEATHER WRITING BLOTTER / MODERN POSTAL SORTING COUNTER -->
+  <main class="relative flex-1 p-2 sm:p-3 overflow-hidden flex flex-col">
+    <!-- Outer Airmail Stripe Frame (Visible in Modern Post Office theme) -->
+    <div id="airmail-outer-frame" class="hidden airmail-stripes absolute inset-2 sm:inset-3 rounded-2xl pointer-events-none z-0"></div>
+
+    <div
+      id="blotter-canvas"
+      class="relative flex-1 w-full h-full rounded-2xl leather-blotter overflow-hidden z-10"
+    >
+      <!-- Inner Surface Wrapper for Post Office Theme -->
+      <div id="post-inner-surface" class="hidden absolute inset-[6px] rounded-xl bg-[#f8fafc] pointer-events-none z-0" style="background-image: linear-gradient(to right, rgba(30, 58, 138, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 58, 138, 0.05) 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+      <!-- Four Regency Brass Corner Brackets (Executive Study) -->
+      <div class="brass-corner brass-tl"></div>
+      <div class="brass-corner brass-tr"></div>
+      <div class="brass-corner brass-bl"></div>
+      <div class="brass-corner brass-br"></div>
+
+      <!-- Subtle Embossed Watermark Hint -->
+      <div id="empty-desk-watermark" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-6 opacity-50 z-0">
+        <p id="watermark-title" class="font-playfair italic text-amber-200/80 text-sm">Executive Leather Blotter</p>
+        <p id="watermark-subtitle" class="font-postmark text-[10px] uppercase tracking-widest text-amber-200/60 mt-1">
+          Double-click anywhere for a fresh sheet &bull; Press I for Inbox, F for Cabinet
+        </p>
+      </div>
+
+      <!-- Spatial Layer for Unfolded Stationery Letters -->
+      <div id="desk-letters-layer" class="absolute inset-0 z-10"></div>
+
+      <!-- FLOATING / OVERLAY PANEL 1: INCOMING MAIL TRAY (TOP-LEFT, INDEPENDENTLY TOGGLEABLE & SCROLLABLE) -->
+      <section
+        id="tray-panel"
+        aria-label="Incoming Mail Tray"
+        class="panel-collapsible panel-hidden-left absolute left-2.5 top-2.5 sm:left-4 sm:top-4 z-30 w-[calc(100%-1.25rem)] max-w-[330px] rounded-2xl border-2 shadow-2xl flex flex-col max-h-[66dvh] overflow-hidden backdrop-blur-md"
+      >
+        <div id="tray-panel-header" class="px-3.5 py-2.5 border-b flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tray-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <h2 id="tray-panel-title" class="font-playfair font-bold text-sm truncate">Incoming Mail Tray</h2>
+            <span id="tray-panel-count" class="font-postmark text-[10px] font-bold px-1.5 py-0.5 rounded-full brass-hardware text-stone-950 shrink-0">0</span>
+          </div>
+          <button
+            id="close-tray-btn"
+            type="button"
+            title="Hide Mail Tray (I)"
+            class="text-[10px] font-postmark uppercase px-2 py-1 rounded transition shrink-0"
+          >
+            Hide &times;
+          </button>
+        </div>
+        <div id="tray-panel-subbar" class="px-3.5 py-1.5 text-[11px] border-b shrink-0">
+          Tap a seal or postmark to open onto your desk.
+        </div>
+        <div id="envelopes-carousel" class="tray-scroll-area flex-1 min-h-0 p-3 flex flex-col gap-2.5 overflow-y-auto overscroll-contain">
+          <!-- Sealed envelopes injected here -->
+        </div>
+      </section>
+
+      <!-- FLOATING / OVERLAY PANEL 2: FILING CABINET / POSTAL SORTING PIGEONHOLES (TOP-RIGHT, INDEPENDENTLY TOGGLEABLE & SCROLLABLE) -->
+      <section
+        id="drawers-panel"
+        aria-label="Filing Cabinet"
+        class="panel-collapsible panel-hidden-right absolute right-2.5 top-2.5 sm:right-4 sm:top-4 z-30 w-[calc(100%-1.25rem)] max-w-[345px] rounded-2xl border-2 shadow-2xl flex flex-col max-h-[72dvh] overflow-hidden backdrop-blur-md"
+      >
+        <div id="drawers-panel-header" class="px-3.5 py-2.5 border-b flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="drawers-panel-title" class="font-playfair font-bold text-sm truncate">Filing Cabinet</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="add-drawer-btn"
+              type="button"
+              class="px-2 py-1 rounded-lg brass-hardware text-stone-950 font-bold text-[10px] active:scale-95"
+            >
+              + Slot
+            </button>
+            <button
+              id="close-drawers-btn"
+              type="button"
+              title="Hide Filing Cabinet (F)"
+              class="text-[10px] font-postmark uppercase px-2 py-1 rounded transition"
+            >
+              Hide &times;
+            </button>
+          </div>
+        </div>
+        <div id="drawers-list" class="tray-scroll-area flex-1 min-h-0 p-3 flex flex-col gap-2.5 overflow-y-auto overscroll-contain">
+          <!-- Wooden drawers / postal sorting slots injected here -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- BOTTOM DOCK BAR (ALSO DROP TARGETS) -->
+  <nav
+    id="bottom-dock"
+    aria-label="Workspace Dock Controls"
+    class="h-16 px-2.5 pb-1.5 pt-1 bg-[#22130b] border-t border-amber-800/60 grid grid-cols-3 gap-2 shrink-0 z-40 transition-colors duration-300"
+  >
+    <!-- 1. Mail Tray Dock Toggle Button -->
+    <button
+      id="dock-tray-btn"
+      type="button"
+      class="relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition"
+    >
+      <div class="flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        <span class="font-playfair font-semibold text-xs">Mail Tray</span>
+        <span id="dock-tray-badge" class="font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full brass-hardware text-stone-950">0</span>
+      </div>
+      <span id="dock-tray-sub" class="font-postmark text-[9px] uppercase tracking-wider">Toggle Tray (I)</span>
+    </button>
+
+    <!-- 2. Filing Cabinet Dock Toggle Button (Drop Target!) -->
+    <button
+      id="dock-drawers-btn"
+      type="button"
+      class="relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition"
+    >
+      <div class="flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="3" y1="15" x2="21" y2="15"/>
+        </svg>
+        <span id="dock-drawers-title" class="font-playfair font-semibold text-xs">Cabinet</span>
+        <span id="dock-drawers-badge" class="font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+      </div>
+      <span id="dock-drawers-sub" class="font-postmark text-[9px] uppercase tracking-wider">Drop or Toggle (F)</span>
+    </button>
+
+    <!-- 3. Paper Shredder Dock Target -->
+    <button
+      id="dock-shredder-btn"
+      type="button"
+      class="relative rounded-xl bg-gradient-to-b from-stone-800 to-stone-950 border border-stone-600 flex flex-col items-center justify-center gap-0.5 text-stone-200 transition overflow-hidden"
+    >
+      <!-- Shredder Slit + Status LED -->
+      <div class="flex items-center gap-1.5 mb-0.5">
+        <span id="shredder-led" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
+        <div class="w-16 h-1 rounded-full bg-black border border-amber-500/40"></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <span class="font-playfair font-semibold text-xs">Shredder</span>
+        <span id="dock-shred-badge" class="font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded bg-stone-900 text-emerald-400 border border-stone-700">0</span>
+      </div>
+      <!-- Shred Strips Visual FX Container -->
+      <div id="dock-shred-fx" class="pointer-events-none absolute inset-x-3 top-1 h-12 flex justify-between gap-0.5"></div>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: QUICK DISPATCH COMPOSER (+ POST) -->
+  <div id="composer-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3">
+    <div id="composer-card" class="w-full max-w-md rounded-2xl bg-[#fbf6ec] border-2 border-amber-800/60 shadow-2xl overflow-hidden">
+      <div id="composer-stripe-bar" class="hidden h-2 w-full airmail-stripes-thin"></div>
+      <div id="composer-header" class="px-4 py-3 bg-[#f1e5ce] border-b border-amber-900/20 flex items-center justify-between">
+        <span class="font-playfair font-bold text-stone-900 text-base">New Dispatch</span>
+        <button id="close-composer-btn" type="button" class="text-stone-500 hover:text-stone-900 text-lg font-bold px-1">&times;</button>
+      </div>
+      <form id="dispatch-form" class="p-4 flex flex-col gap-3">
+        <div>
+          <label class="block font-postmark text-[10px] uppercase tracking-wider text-stone-500 mb-1">Subject / Heading</label>
+          <input
+            id="dispatch-title-input"
+            type="text"
+            placeholder="e.g., Sprint Synthesis or Client Brief..."
+            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm font-playfair font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <div>
+          <label class="block font-postmark text-[10px] uppercase tracking-wider text-stone-500 mb-1">Contents</label>
+          <textarea
+            id="dispatch-body-input"
+            rows="3"
+            placeholder="Jot down your thought, errand, or synthesis..."
+            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Paper Tint & Seal Picker -->
+        <div>
+          <label class="block font-postmark text-[10px] uppercase tracking-wider text-stone-500 mb-1.5">Stationery Tint</label>
+          <div id="composer-color-swatches" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Dual Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button
+            type="submit"
+            data-action="envelope"
+            class="py-2.5 px-3 rounded-xl bg-[#382114] active:bg-[#4e2f1d] text-amber-100 font-semibold text-xs flex items-center justify-center gap-1.5 shadow"
+          >
+            <span>&#9993;</span>
+            <span>Seal in Mail Tray</span>
+          </button>
+          <button
+            type="submit"
+            data-action="desk"
+            class="py-2.5 px-3 rounded-xl brass-hardware text-stone-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow"
+          >
+            <span>&#9998;</span>
+            <span>Place on Desk</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: QUICK FILE PICKER -->
+  <div id="file-picker-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3">
+    <div id="file-picker-box" class="w-full max-w-sm rounded-2xl bg-[#2a180e] border-2 border-amber-700/70 shadow-2xl overflow-hidden text-amber-100">
+      <div id="file-picker-header" class="px-4 py-3 bg-[#1f1109] border-b border-amber-800/60 flex items-center justify-between">
+        <span class="font-playfair font-bold text-sm">File Letter Into Slot</span>
+        <button id="close-file-picker-btn" type="button" class="opacity-70 hover:opacity-100 text-lg font-bold px-1">&times;</button>
+      </div>
+      <div id="file-picker-options" class="tray-scroll-area p-3 flex flex-col gap-2 max-h-64 overflow-y-auto">
+        <!-- Drawer choices injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK BANNER -->
+  <div id="toast-banner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 bg-stone-900/95 text-white border border-white/20 font-postmark text-[11px] px-3.5 py-1.5 rounded-full shadow-xl opacity-0 transition-opacity duration-200 z-50 whitespace-nowrap">
+    Saved
+  </div>
+
+  <script>
+    /**
+     * CORRESPONDENCE — Spatial Mail Inbox & Temporary Filing Desk
+     * Features:
+     * 1. Independent toggleable Incoming Mail Tray (I) & Filing Cabinet (F) for total visual clearance.
+     * 2. Scrollable Inbox & Cabinet panels with shrink-0 cards so envelope text is never squished or cut off.
+     * 3. Dual Theme Engine: 'study' (Executive Study) vs. 'post' (Modern Post Office / Par Avion).
+     */
+
+    const PAPER_TINTS = {
+      cream: {
+        studyLabel: 'Cream',
+        postLabel: 'Crisp White',
+        studyBg: 'bg-[#fcf8ef]',
+        studyBorder: 'border-[#d6c5a9]',
+        studyHeader: 'bg-[#f2e7d3]',
+        postBg: 'bg-[#ffffff]',
+        postBorder: 'border-slate-300',
+        postHeader: 'bg-slate-100',
+        seal: '#b91c1c',
+        postAccent: '#1d4ed8',
+        strip: '#f5efe2'
+      },
+      sky: {
+        studyLabel: 'Sky',
+        postLabel: 'Airmail Blue',
+        studyBg: 'bg-[#e8f1fa]',
+        studyBorder: 'border-[#acc2da]',
+        studyHeader: 'bg-[#d5e4f4]',
+        postBg: 'bg-[#eff6ff]',
+        postBorder: 'border-blue-300',
+        postHeader: 'bg-blue-100/80',
+        seal: '#1e3a8a',
+        postAccent: '#1d4ed8',
+        strip: '#dbeafe'
+      },
+      parchment: {
+        studyLabel: 'Parchment',
+        postLabel: 'Postal Canary',
+        studyBg: 'bg-[#f7eccd]',
+        studyBorder: 'border-[#d4bc84]',
+        studyHeader: 'bg-[#ebd8a5]',
+        postBg: 'bg-[#fefce8]',
+        postBorder: 'border-amber-300',
+        postHeader: 'bg-amber-100/80',
+        seal: '#b45309',
+        postAccent: '#d97706',
+        strip: '#fef08a'
+      },
+      blush: {
+        studyLabel: 'Blush',
+        postLabel: 'Express Rose',
+        studyBg: 'bg-[#fae8e8]',
+        studyBorder: 'border-[#d8b2b2]',
+        studyHeader: 'bg-[#f1d4d4]',
+        postBg: 'bg-[#fff1f2]',
+        postBorder: 'border-rose-300',
+        postHeader: 'bg-rose-100/80',
+        seal: '#9f1239',
+        postAccent: '#dc2626',
+        strip: '#ffe4e6'
+      },
+      sage: {
+        studyLabel: 'Sage',
+        postLabel: 'Mint Dispatch',
+        studyBg: 'bg-[#e6f0e8]',
+        studyBorder: 'border-[#acc4b1]',
+        studyHeader: 'bg-[#d4e4d7]',
+        postBg: 'bg-[#ecfdf5]',
+        postBorder: 'border-emerald-300',
+        postHeader: 'bg-emerald-100/80',
+        seal: '#15803d',
+        postAccent: '#059669',
+        strip: '#d1fae5'
+      }
+    };
+
+    const STORAGE_KEY = 'correspondence_spatial_desk_v2';
+
+    function formatPostmark(ts) {
+      const d = new Date(ts);
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = months[d.getMonth()];
+      const year = d.getFullYear();
+      return `${day} ${mon} ${year}`;
+    }
+
+    function formatTimeShort(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function createInitialState() {
+      const now = Date.now();
+      return {
+        theme: 'post', // Default to the requested Modern Post Office theme so user sees it immediately, switchable anytime!
+        showInbox: true,
+        showCabinet: true,
+        shreddedCount: 0,
+        soundEnabled: false,
+        zCounter: 20,
+        drawers: [
+          { id: 'drw-1', name: 'Active Sprint', open: true },
+          { id: 'drw-2', name: 'Errands & Dispatch', open: false },
+          { id: 'drw-3', name: 'Awaiting Reply', open: false }
+        ],
+        letters: [
+          {
+            id: 'reg-env-1',
+            status: 'envelope',
+            title: 'Priority Air Mail: Q4 Synthesis',
+            body: 'Review key architectural notes before Thursday sync. Unfold onto the sorting counter to annotate, file into Active Sprint, or shred once shipped.',
+            color: 'sky',
+            x: 340,
+            y: 44,
+            drawerId: null,
+            zIndex: 11,
+            createdAt: now - 1000 * 60 * 14
+          },
+          {
+            id: 'reg-env-2',
+            status: 'envelope',
+            title: 'Express Dispatch: Weekend Errands',
+            body: '1. Pick up specialty coffee beans.\n2. Drop parcel at Post Office counter.\n3. Clear desk blotter before Monday morning.',
+            color: 'blush',
+            x: 360,
+            y: 76,
+            drawerId: null,
+            zIndex: 12,
+            createdAt: now - 1000 * 60 * 4
+          },
+          {
+            id: 'reg-desk-1',
+            status: 'desk',
+            title: 'Visual Clearance & Postal Desk',
+            body: '• Press [I] or tap Inbox to hide/show the Mail Tray.\n• Press [F] or tap Cabinet to hide/show Filing Slots.\n• Switch between "Study" and "Post Office" themes in the top bar.\n• Double-click empty desk to spawn a fresh note!',
+            color: 'cream',
+            x: 360,
+            y: 28,
+            drawerId: null,
+            zIndex: 15,
+            createdAt: now - 1000 * 60 * 30
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let searchQuery = '';
+    let selectedComposerColor = 'cream';
+    let filePickerLetterId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return createInitialState();
+        const parsed = JSON.parse(saved);
+        return {
+          theme: parsed.theme === 'study' ? 'study' : 'post',
+          showInbox: typeof parsed.showInbox === 'boolean' ? parsed.showInbox : true,
+          showCabinet: typeof parsed.showCabinet === 'boolean' ? parsed.showCabinet : true,
+          shreddedCount: typeof parsed.shreddedCount === 'number' ? parsed.shreddedCount : 0,
+          soundEnabled: Boolean(parsed.soundEnabled),
+          zCounter: parsed.zCounter || 20,
+          drawers: Array.isArray(parsed.drawers) ? parsed.drawers : [],
+          letters: Array.isArray(parsed.letters) ? parsed.letters : []
+        };
+      } catch (err) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Storage error:', err);
+      }
+    }
+
+    // --- WEB AUDIO API SYNTHESIZED TACTILE SOUNDS ---
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playPaperRustle() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const duration = 0.14;
+      const bufferSize = ctx.sampleRate * duration;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1900;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.16, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+
+    function playWaxCrack() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.08);
+
+      gain.gain.setValueAtTime(0.24, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.085);
+      playPaperRustle();
+    }
+
+    function playDrawerSlide() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(95, ctx.currentTime + 0.14);
+
+      gain.gain.setValueAtTime(0.22, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.16);
+    }
+
+    function playShredderWhir() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const duration = 0.34;
+      const bufferSize = ctx.sampleRate * duration;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const mod = Math.sin(i * 0.18) * 0.5 + 0.5;
+        data[i] = (Math.random() * 2 - 1) * mod * 0.65;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.22, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+
+    // --- DOM REFERENCES ---
+    const topHeader = document.getElementById('top-header');
+    const brandTitle = document.getElementById('brand-title');
+    const brandSubtitle = document.getElementById('brand-subtitle');
+
+    const headerInboxToggle = document.getElementById('header-inbox-toggle');
+    const headerCabinetToggle = document.getElementById('header-cabinet-toggle');
+    const headerInboxBadge = document.getElementById('header-inbox-badge');
+    const headerCabinetBadge = document.getElementById('header-cabinet-badge');
+
+    const themeSwitcherPill = document.getElementById('theme-switcher-pill');
+    const themeStudyBtn = document.getElementById('theme-study-btn');
+    const themePostBtn = document.getElementById('theme-post-btn');
+
+    const searchToggleBtn = document.getElementById('search-toggle-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+
+    const airmailOuterFrame = document.getElementById('airmail-outer-frame');
+    const postInnerSurface = document.getElementById('post-inner-surface');
+    const blotterCanvas = document.getElementById('blotter-canvas');
+    const deskLettersLayer = document.getElementById('desk-letters-layer');
+    const emptyDeskWatermark = document.getElementById('empty-desk-watermark');
+    const watermarkTitle = document.getElementById('watermark-title');
+    const watermarkSubtitle = document.getElementById('watermark-subtitle');
+
+    const trayPanel = document.getElementById('tray-panel');
+    const trayPanelHeader = document.getElementById('tray-panel-header');
+    const trayPanelTitle = document.getElementById('tray-panel-title');
+    const trayPanelSubbar = document.getElementById('tray-panel-subbar');
+    const trayStatusDot = document.getElementById('tray-status-dot');
+    const envelopesCarousel = document.getElementById('envelopes-carousel');
+    const trayPanelCount = document.getElementById('tray-panel-count');
+    const closeTrayBtn = document.getElementById('close-tray-btn');
+
+    const drawersPanel = document.getElementById('drawers-panel');
+    const drawersPanelHeader = document.getElementById('drawers-panel-header');
+    const drawersPanelTitle = document.getElementById('drawers-panel-title');
+    const closeDrawersBtn = document.getElementById('close-drawers-btn');
+    const drawersList = document.getElementById('drawers-list');
+
+    const bottomDock = document.getElementById('bottom-dock');
+    const dockTrayBtn = document.getElementById('dock-tray-btn');
+    const dockDrawersBtn = document.getElementById('dock-drawers-btn');
+    const dockShredderBtn = document.getElementById('dock-shredder-btn');
+
+    const dockTrayBadge = document.getElementById('dock-tray-badge');
+    const dockDrawersBadge = document.getElementById('dock-drawers-badge');
+    const dockShredBadge = document.getElementById('dock-shred-badge');
+    const dockShredFx = document.getElementById('dock-shred-fx');
+
+    const composerModal = document.getElementById('composer-modal');
+    const composerCard = document.getElementById('composer-card');
+    const composerStripeBar = document.getElementById('composer-stripe-bar');
+    const composerHeader = document.getElementById('composer-header');
+    const dispatchForm = document.getElementById('dispatch-form');
+    const dispatchTitleInput = document.getElementById('dispatch-title-input');
+    const dispatchBodyInput = document.getElementById('dispatch-body-input');
+    const composerColorSwatches = document.getElementById('composer-color-swatches');
+
+    const filePickerModal = document.getElementById('file-picker-modal');
+    const filePickerBox = document.getElementById('file-picker-box');
+    const filePickerHeader = document.getElementById('file-picker-header');
+    const filePickerOptions = document.getElementById('file-picker-options');
+
+    const searchBarDrawer = document.getElementById('search-bar-drawer');
+    const searchInput = document.getElementById('search-input');
+
+    const soundOnIcon = document.getElementById('sound-on-icon');
+    const soundOffIcon = document.getElementById('sound-off-icon');
+    const toastBanner = document.getElementById('toast-banner');
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove('opacity-0');
+      toastBanner.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.remove('opacity-100');
+        toastBanner.classList.add('opacity-0');
+      }, 2100);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- THEME & VISIBILITY SYNC ---
+    function applyThemeAndVisibility() {
+      const isPost = state.theme === 'post';
+      document.body.classList.toggle('theme-post', isPost);
+
+      // Outer Airmail Stripes & Inner Counter Surface
+      airmailOuterFrame.classList.toggle('hidden', !isPost);
+      postInnerSurface.classList.toggle('hidden', !isPost);
+
+      // Top Header Styling
+      if (isPost) {
+        topHeader.className = 'h-14 px-2.5 sm:px-4 bg-white/95 border-b border-slate-300 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30 shadow-xs transition-colors duration-300';
+        brandTitle.className = 'font-playfair font-bold text-slate-900 text-sm sm:text-base leading-none truncate';
+        brandSubtitle.textContent = 'Par Avion Sorting Desk';
+        brandSubtitle.className = 'font-postmark text-[9px] uppercase tracking-widest text-blue-700 font-bold mt-0.5 truncate';
+
+        themeSwitcherPill.className = 'flex items-center p-0.5 rounded-lg border bg-slate-100 border-slate-300';
+        themeStudyBtn.className = 'px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold transition flex items-center gap-1 text-slate-600 hover:text-slate-900';
+        themePostBtn.className = 'px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold transition flex items-center gap-1 bg-white text-blue-700 shadow-xs border border-slate-200';
+
+        searchToggleBtn.className = 'w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 flex items-center justify-center transition';
+        soundToggleBtn.className = 'w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 flex items-center justify-center transition';
+
+        watermarkTitle.textContent = 'PRIORITY SORTING COUNTER • PAR AVION';
+        watermarkTitle.className = 'font-postmark font-bold tracking-widest text-slate-500 text-xs sm:text-sm';
+        watermarkSubtitle.className = 'font-postmark text-[10px] uppercase tracking-widest text-slate-400 mt-1';
+
+        // Tray Panel (Post Office)
+        trayPanel.className = `panel-collapsible ${state.showInbox ? '' : 'panel-hidden-left'} absolute left-3 top-3 sm:left-5 sm:top-5 z-30 w-[calc(100%-1.5rem)] max-w-[330px] rounded-2xl bg-slate-100/95 border-2 border-slate-300 shadow-xl flex flex-col max-h-[66dvh] overflow-hidden backdrop-blur-md`;
+        trayPanelHeader.className = 'px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0';
+        trayPanelTitle.textContent = 'INCOMING MAIL • PAR AVION';
+        trayPanelTitle.className = 'font-postmark font-bold text-slate-900 text-xs tracking-wider truncate';
+        trayStatusDot.className = 'w-2 h-2 rounded-full bg-red-600 shrink-0';
+        closeTrayBtn.className = 'text-[10px] font-postmark uppercase px-2 py-1 rounded bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold transition shrink-0';
+        trayPanelSubbar.className = 'px-3.5 py-1.5 bg-blue-50/90 text-[11px] text-blue-900 border-b border-blue-200/80 font-medium shrink-0';
+
+        // Cabinet Panel (Post Office)
+        drawersPanel.className = `panel-collapsible ${state.showCabinet ? '' : 'panel-hidden-right'} absolute right-3 top-3 sm:right-5 sm:top-5 z-30 w-[calc(100%-1.5rem)] max-w-[345px] rounded-2xl bg-slate-100/95 border-2 border-slate-300 shadow-xl flex flex-col max-h-[72dvh] overflow-hidden backdrop-blur-md`;
+        drawersPanelHeader.className = 'px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0';
+        drawersPanelTitle.textContent = 'SORTING PIGEONHOLES';
+        drawersPanelTitle.className = 'font-postmark font-bold text-slate-900 text-xs tracking-wider truncate';
+        closeDrawersBtn.className = 'text-[10px] font-postmark uppercase px-2 py-1 rounded bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold transition';
+
+        // Bottom Dock (Post Office)
+        bottomDock.className = 'h-16 px-2.5 pb-1.5 pt-1 bg-white border-t border-slate-300 grid grid-cols-3 gap-2 shrink-0 z-40 transition-colors duration-300';
+        dockTrayBtn.className = `relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ${
+          state.showInbox
+            ? 'bg-blue-50 border-blue-500 text-blue-950 ring-1 ring-blue-500/40'
+            : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200/70'
+        }`;
+        dockDrawersBtn.className = `relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ${
+          state.showCabinet
+            ? 'bg-blue-50 border-blue-500 text-blue-950 ring-1 ring-blue-500/40'
+            : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200/70'
+        }`;
+        dockDrawersBadge.className = 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-600 text-white';
+
+        // Composer & File Picker (Post Office)
+        composerCard.className = 'w-full max-w-md rounded-2xl bg-white border-2 border-slate-300 shadow-2xl overflow-hidden';
+        composerStripeBar.classList.remove('hidden');
+        composerHeader.className = 'px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between';
+        filePickerBox.className = 'w-full max-w-sm rounded-2xl bg-slate-100 border-2 border-slate-300 shadow-2xl overflow-hidden text-slate-900';
+        filePickerHeader.className = 'px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between';
+      } else {
+        // Executive Study Theme
+        topHeader.className = 'h-14 px-2.5 sm:px-4 bg-[#24140b]/95 border-b border-amber-800/60 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 z-30 shadow-md transition-colors duration-300';
+        brandTitle.className = 'font-playfair font-bold text-amber-50 text-sm sm:text-base leading-none truncate';
+        brandSubtitle.textContent = 'Executive Study';
+        brandSubtitle.className = 'font-postmark text-[9px] uppercase tracking-widest text-amber-300/70 mt-0.5 truncate';
+
+        themeSwitcherPill.className = 'flex items-center p-0.5 rounded-lg border bg-black/30 border-amber-800/60';
+        themeStudyBtn.className = 'px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-bold transition flex items-center gap-1 brass-hardware text-stone-950 shadow-xs';
+        themePostBtn.className = 'px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold transition flex items-center gap-1 text-amber-200/75 hover:text-amber-100';
+
+        searchToggleBtn.className = 'w-8 h-8 rounded-lg bg-[#382114] hover:bg-[#4d2e1c] border border-amber-800/60 text-amber-200 flex items-center justify-center transition';
+        soundToggleBtn.className = 'w-8 h-8 rounded-lg bg-[#382114] hover:bg-[#4d2e1c] border border-amber-800/60 text-amber-200 flex items-center justify-center transition';
+
+        watermarkTitle.textContent = 'Executive Leather Blotter';
+        watermarkTitle.className = 'font-playfair italic text-amber-200/80 text-sm';
+        watermarkSubtitle.className = 'font-postmark text-[10px] uppercase tracking-widest text-amber-200/60 mt-1';
+
+        // Tray Panel (Executive Study)
+        trayPanel.className = `panel-collapsible ${state.showInbox ? '' : 'panel-hidden-left'} absolute left-2.5 top-2.5 sm:left-4 sm:top-4 z-30 w-[calc(100%-1.25rem)] max-w-[330px] rounded-2xl bg-[#2a180e]/95 border-2 border-amber-700/70 shadow-2xl flex flex-col max-h-[66dvh] overflow-hidden backdrop-blur-md`;
+        trayPanelHeader.className = 'px-3.5 py-2.5 bg-[#20120a] border-b border-amber-800/60 flex items-center justify-between gap-2 shrink-0';
+        trayPanelTitle.textContent = 'Incoming Mail Tray';
+        trayPanelTitle.className = 'font-playfair font-bold text-amber-100 text-sm truncate';
+        trayStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        closeTrayBtn.className = 'text-amber-200/75 hover:text-amber-100 text-[10px] font-postmark uppercase px-2 py-1 rounded bg-white/5 transition shrink-0';
+        trayPanelSubbar.className = 'px-3.5 py-1.5 bg-[#331e12] text-[11px] text-amber-200/80 border-b border-amber-900/50 shrink-0';
+
+        // Cabinet Panel (Executive Study)
+        drawersPanel.className = `panel-collapsible ${state.showCabinet ? '' : 'panel-hidden-right'} absolute right-2.5 top-2.5 sm:right-4 sm:top-4 z-30 w-[calc(100%-1.25rem)] max-w-[345px] rounded-2xl bg-[#2a180e]/95 border-2 border-amber-700/70 shadow-2xl flex flex-col max-h-[72dvh] overflow-hidden backdrop-blur-md`;
+        drawersPanelHeader.className = 'px-3.5 py-2.5 bg-[#20120a] border-b border-amber-800/60 flex items-center justify-between gap-2 shrink-0';
+        drawersPanelTitle.textContent = 'Wooden Filing Cabinet';
+        drawersPanelTitle.className = 'font-playfair font-bold text-amber-100 text-sm truncate';
+        closeDrawersBtn.className = 'text-amber-200/75 hover:text-amber-100 text-[10px] font-postmark uppercase px-2 py-1 rounded bg-white/5 transition';
+
+        // Bottom Dock (Executive Study)
+        bottomDock.className = 'h-16 px-2.5 pb-1.5 pt-1 bg-[#22130b] border-t border-amber-800/60 grid grid-cols-3 gap-2 shrink-0 z-40 transition-colors duration-300';
+        dockTrayBtn.className = `relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ${
+          state.showInbox
+            ? 'bg-[#4b2d1c] border-amber-400 text-amber-50 ring-1 ring-amber-400/50'
+            : 'bg-[#382114] border-amber-700/45 text-amber-200/70 hover:bg-[#442818]'
+        }`;
+        dockDrawersBtn.className = `relative rounded-xl border flex flex-col items-center justify-center gap-0.5 transition ${
+          state.showCabinet
+            ? 'bg-[#4b2d1c] border-amber-400 text-amber-50 ring-1 ring-amber-400/50'
+            : 'bg-[#382114] border-amber-700/45 text-amber-200/70 hover:bg-[#442818]'
+        }`;
+        dockDrawersBadge.className = 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60';
+
+        // Composer & File Picker (Executive Study)
+        composerCard.className = 'w-full max-w-md rounded-2xl bg-[#fbf6ec] border-2 border-amber-800/60 shadow-2xl overflow-hidden';
+        composerStripeBar.classList.add('hidden');
+        composerHeader.className = 'px-4 py-3 bg-[#f1e5ce] border-b border-amber-900/20 flex items-center justify-between';
+        filePickerBox.className = 'w-full max-w-sm rounded-2xl bg-[#2a180e] border-2 border-amber-700/70 shadow-2xl overflow-hidden text-amber-100';
+        filePickerHeader.className = 'px-4 py-3 bg-[#1f1109] border-b border-amber-800/60 flex items-center justify-between';
+      }
+
+      // Header Toggle Button Active/Hidden States (Clear Visual Indication!)
+      if (isPost) {
+        headerInboxToggle.className = state.showInbox
+          ? 'h-8 px-2 sm:px-2.5 rounded-lg border border-blue-600 bg-blue-600 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-xs'
+          : 'h-8 px-2 sm:px-2.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95';
+        headerInboxBadge.className = state.showInbox
+          ? 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white text-blue-700'
+          : 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-600 text-white';
+
+        headerCabinetToggle.className = state.showCabinet
+          ? 'h-8 px-2 sm:px-2.5 rounded-lg border border-red-600 bg-red-600 text-white text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-xs'
+          : 'h-8 px-2 sm:px-2.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95';
+        headerCabinetBadge.className = state.showCabinet
+          ? 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white text-red-600'
+          : 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-600 text-white';
+      } else {
+        headerInboxToggle.className = state.showInbox
+          ? 'h-8 px-2 sm:px-2.5 rounded-lg border border-amber-400 bg-amber-400/20 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95'
+          : 'h-8 px-2 sm:px-2.5 rounded-lg border border-amber-800/60 bg-[#382114] text-amber-200/60 hover:text-amber-100 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95';
+        headerInboxBadge.className = 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full brass-hardware text-stone-950';
+
+        headerCabinetToggle.className = state.showCabinet
+          ? 'h-8 px-2 sm:px-2.5 rounded-lg border border-amber-400 bg-amber-400/20 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95'
+          : 'h-8 px-2 sm:px-2.5 rounded-lg border border-amber-800/60 bg-[#382114] text-amber-200/60 hover:text-amber-100 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95';
+        headerCabinetBadge.className = 'font-postmark text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60';
+      }
+    }
+
+    function toggleInboxVisibility(forceState) {
+      state.showInbox = typeof forceState === 'boolean' ? forceState : !state.showInbox;
+      saveState();
+      playDrawerSlide();
+      applyThemeAndVisibility();
+    }
+
+    function toggleCabinetVisibility(forceState) {
+      state.showCabinet = typeof forceState === 'boolean' ? forceState : !state.showCabinet;
+      saveState();
+      playDrawerSlide();
+      applyThemeAndVisibility();
+    }
+
+    function setWorkspaceTheme(newTheme) {
+      if (state.theme === newTheme) return;
+      state.theme = newTheme;
+      saveState();
+      playPaperRustle();
+      renderAll();
+      showToast(newTheme === 'post' ? 'Switched to Modern Post Office (Par Avion)' : 'Switched to Executive Study');
+    }
+
+    // --- SHREDDER ANIMATION & DESTRUCTION ---
+    function triggerShredEffect(colorKey = 'cream', count = 1) {
+      playShredderWhir();
+      const stripColor = (PAPER_TINTS[colorKey] || PAPER_TINTS.cream).strip;
+      dockShredFx.innerHTML = '';
+
+      for (let i = 0; i < 10; i++) {
+        const strip = document.createElement('div');
+        strip.className = 'shred-strip-item flex-1 rounded-b-xs border-x border-stone-400/40';
+        strip.style.backgroundColor = stripColor;
+        strip.style.animationDelay = `${(i % 3) * 30}ms`;
+        dockShredFx.appendChild(strip);
+      }
+
+      state.shreddedCount += count;
+      saveState();
+      updateBadges();
+
+      setTimeout(() => {
+        dockShredFx.innerHTML = '';
+      }, 600);
+    }
+
+    function shredLetter(letterId) {
+      const idx = state.letters.findIndex(l => l.id === letterId);
+      if (idx === -1) return;
+      const [removed] = state.letters.splice(idx, 1);
+      triggerShredEffect(removed.color, 1);
+      showToast('Consigned to the shredder');
+      renderAll();
+    }
+
+    function shredEntireDrawer(drawerId) {
+      const drawer = state.drawers.find(d => d.id === drawerId);
+      if (!drawer) return;
+      const inside = state.letters.filter(l => l.status === 'drawer' && l.drawerId === drawerId);
+      state.letters = state.letters.filter(l => !(l.status === 'drawer' && l.drawerId === drawerId));
+      state.drawers = state.drawers.filter(d => d.id !== drawerId);
+      triggerShredEffect('parchment', Math.max(1, inside.length));
+      showToast(`Shredded "${drawer.name}" (${inside.length} note${inside.length === 1 ? '' : 's'})`);
+      renderAll();
+    }
+
+    // --- CORE LETTER WORKFLOWS ---
+    function clampToBlotter(x, y, cardW = 280, cardH = 220) {
+      const rect = blotterCanvas.getBoundingClientRect();
+      const maxX = Math.max(12, rect.width - cardW - 12);
+      const maxY = Math.max(12, rect.height - cardH - 12);
+      return {
+        x: Math.max(12, Math.min(x, maxX)),
+        y: Math.max(12, Math.min(y, maxY))
+      };
+    }
+
+    function getSmartDeskSpawnPos() {
+      const rect = blotterCanvas.getBoundingClientRect();
+      const deskCount = state.letters.filter(l => l.status === 'desk').length;
+      // Offset away from top-left inbox tray when inbox is visible on wider screens
+      const baseX = (state.showInbox && rect.width > 680) ? 365 : 24;
+      const baseY = 26;
+      return clampToBlotter(baseX + (deskCount % 4) * 20, baseY + (deskCount % 5) * 28);
+    }
+
+    function createNewLetter({ title, body, color, status, x, y }) {
+      state.zCounter += 1;
+      const defaultPos = getSmartDeskSpawnPos();
+
+      const newLetter = {
+        id: 'let-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        status: status || 'envelope',
+        title: title || '',
+        body: body || '',
+        color: color || 'cream',
+        x: typeof x === 'number' ? x : defaultPos.x,
+        y: typeof y === 'number' ? y : defaultPos.y,
+        drawerId: null,
+        zIndex: state.zCounter,
+        createdAt: Date.now(),
+        justOpened: status === 'desk'
+      };
+
+      state.letters.unshift(newLetter);
+      if (newLetter.status === 'envelope') {
+        state.showInbox = true;
+      }
+      saveState();
+
+      if (status === 'desk') {
+        playPaperRustle();
+      } else {
+        playDrawerSlide();
+      }
+
+      renderAll();
+
+      if (status === 'desk') {
+        requestAnimationFrame(() => {
+          const titleField = document.querySelector(`[data-letter-id="${newLetter.id}"] input`);
+          if (titleField) titleField.focus();
+        });
+      }
+    }
+
+    function unsealEnvelopeToDesk(letterId) {
+      const letter = state.letters.find(l => l.id === letterId);
+      if (!letter) return;
+
+      const pos = getSmartDeskSpawnPos();
+
+      letter.status = 'desk';
+      letter.drawerId = null;
+      letter.x = pos.x;
+      letter.y = pos.y;
+      letter.justOpened = true;
+      state.zCounter += 1;
+      letter.zIndex = state.zCounter;
+
+      // On compact mobile screens, auto-hide tray when opening a letter so the blotter is unobstructed
+      if (window.innerWidth < 640) {
+        state.showInbox = false;
+      }
+
+      saveState();
+      playWaxCrack();
+      renderAll();
+
+      setTimeout(() => {
+        delete letter.justOpened;
+      }, 400);
+    }
+
+    function foldLetterToEnvelope(letterId) {
+      const letter = state.letters.find(l => l.id === letterId);
+      if (!letter) return;
+      letter.status = 'envelope';
+      letter.drawerId = null;
+      saveState();
+      playPaperRustle();
+      showToast(state.theme === 'post' ? 'Sealed & postmarked into Mail Tray' : 'Folded & sealed into Mail Tray');
+      renderAll();
+    }
+
+    function fileLetterIntoDrawer(letterId, drawerId) {
+      const letter = state.letters.find(l => l.id === letterId);
+      const drawer = state.drawers.find(d => d.id === drawerId);
+      if (!letter || !drawer) return;
+
+      letter.status = 'drawer';
+      letter.drawerId = drawerId;
+      drawer.open = true;
+      saveState();
+      playDrawerSlide();
+      showToast(`Filed in "${drawer.name}"`);
+      renderAll();
+    }
+
+    function openFilePickerModal(letterId) {
+      if (state.drawers.length === 0) {
+        state.drawers.push({ id: 'drw-' + Date.now(), name: 'Active Sprint', open: true });
+      }
+      filePickerLetterId = letterId;
+      filePickerOptions.innerHTML = '';
+      const isPost = state.theme === 'post';
+
+      state.drawers.forEach(drw => {
+        const count = state.letters.filter(l => l.status === 'drawer' && l.drawerId === drw.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isPost
+          ? 'w-full shrink-0 wood-drawer-face p-3 rounded-xl border border-slate-300 flex items-center justify-between text-left active:scale-98 transition'
+          : 'w-full shrink-0 wood-drawer-face p-3 rounded-xl border border-amber-950 flex items-center justify-between text-left active:scale-98 transition';
+
+        btn.innerHTML = isPost
+          ? `
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-5 rounded-xs bg-blue-600"></span>
+              <span class="font-postmark font-bold text-slate-900 text-xs uppercase tracking-wider">${escapeHtml(drw.name)}</span>
+            </div>
+            <span class="font-postmark text-xs font-bold text-blue-700">${count} item${count === 1 ? '' : 's'} &rarr;</span>
+          `
+          : `
+            <div class="brass-hardware px-2.5 py-1 rounded text-stone-950 font-bold text-xs uppercase tracking-wider">
+              ${escapeHtml(drw.name)}
+            </div>
+            <span class="font-postmark text-xs text-amber-200/80">${count} letter${count === 1 ? '' : 's'} &rarr;</span>
+          `;
+
+        btn.addEventListener('click', () => {
+          fileLetterIntoDrawer(filePickerLetterId, drw.id);
+          filePickerModal.classList.add('hidden');
+        });
+        filePickerOptions.appendChild(btn);
+      });
+
+      filePickerModal.classList.remove('hidden');
+    }
+
+    // --- RENDERING ---
+    function updateBadges() {
+      const envCount = state.letters.filter(l => l.status === 'envelope').length;
+      const filedCount = state.letters.filter(l => l.status === 'drawer').length;
+      dockTrayBadge.textContent = envCount;
+      trayPanelCount.textContent = envCount;
+      headerInboxBadge.textContent = envCount;
+
+      dockDrawersBadge.textContent = filedCount;
+      headerCabinetBadge.textContent = filedCount;
+
+      dockShredBadge.textContent = state.shreddedCount;
+    }
+
+    function renderEnvelopes() {
+      const envelopes = state.letters.filter(l => l.status === 'envelope');
+      envelopesCarousel.innerHTML = '';
+      const isPost = state.theme === 'post';
+
+      if (envelopes.length === 0) {
+        envelopesCarousel.innerHTML = isPost
+          ? `
+            <div class="py-7 px-4 text-center border border-dashed border-slate-300 rounded-xl bg-white/70 shrink-0">
+              <p class="font-postmark font-bold text-slate-600 text-xs uppercase">Incoming Mail Tray Clear</p>
+              <p class="text-[11px] text-slate-500 mt-1">Click "+ Post" above to dispatch a letter.</p>
+            </div>
+          `
+          : `
+            <div class="py-7 px-4 text-center border border-dashed border-amber-800/50 rounded-xl shrink-0">
+              <p class="font-playfair italic text-amber-200/70 text-sm">No sealed dispatches awaiting.</p>
+              <p class="font-postmark text-[10px] text-amber-200/45 mt-1">Tap "+ Post" above to compose a letter.</p>
+            </div>
+          `;
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+
+      envelopes.forEach(env => {
+        const tint = PAPER_TINTS[env.color] || PAPER_TINTS.cream;
+        const matches = !q || env.title.toLowerCase().includes(q) || env.body.toLowerCase().includes(q);
+
+        const card = document.createElement('div');
+
+        if (isPost) {
+          // MODERN POST OFFICE (PAR AVION) ENVELOPE — shrink-0 prevents vertical squishing in flex-col scroll list
+          card.className = `sealed-envelope shrink-0 relative rounded-xl border border-slate-300 overflow-hidden cursor-pointer ${matches ? 'opacity-100' : 'opacity-30'}`;
+          card.innerHTML = `
+            <!-- Top & Bottom Classic Red-White-Blue Airmail Stripes -->
+            <div class="h-2 w-full airmail-stripes-thin"></div>
+            <div class="p-3 relative">
+              <!-- Top Row: PAR AVION Tag + Circular Postmark Cancellation Stamp -->
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <span class="font-postmark text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 border-2 border-blue-700 text-blue-700 rounded-xs bg-blue-50/70">
+                  PRIORITY &bull; PAR AVION
+                </span>
+
+                <!-- Circular Postmark Cancellation Stamp + Wavy Lines -->
+                <div class="wax-seal-btn flex items-center gap-0.5 text-slate-600/85 select-none shrink-0" title="Click to break seal & open">
+                  <svg class="w-8 h-6 -mr-1.5 opacity-75" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                    <path d="M0 5 Q 6 2, 12 5 T 24 5 T 36 5"/>
+                    <path d="M0 10 Q 6 7, 12 10 T 24 10 T 36 10"/>
+                    <path d="M0 15 Q 6 12, 12 15 T 24 15 T 36 15"/>
+                    <path d="M0 20 Q 6 17, 12 20 T 24 20 T 36 20"/>
+                  </svg>
+                  <div class="w-12 h-12 rounded-full border-2 border-dashed border-red-600/80 bg-white/90 flex flex-col items-center justify-center text-center -rotate-6 shadow-xs">
+                    <span class="font-postmark text-[6.5px] font-bold text-red-700 leading-none tracking-tighter">POST OFFICE</span>
+                    <span class="font-postmark text-[7.5px] font-bold text-slate-900 leading-tight mt-0.5">${formatPostmark(env.createdAt)}</span>
+                    <span class="font-postmark text-[6px] text-blue-700 font-bold leading-none">OPEN &rarr;</span>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="font-bold text-slate-900 text-sm truncate pr-2">
+                ${escapeHtml(env.title || 'Unlabeled Air Mail')}
+              </h3>
+              <p class="text-xs text-slate-600 truncate mt-0.5">
+                ${escapeHtml(env.body || 'Click postmark to open onto counter...')}
+              </p>
+            </div>
+            <div class="h-1.5 w-full airmail-stripes-thin opacity-80"></div>
+          `;
+        } else {
+          // EXECUTIVE STUDY WAX-SEALED ENVELOPE — shrink-0 prevents vertical squishing in flex-col scroll list
+          card.className = `sealed-envelope shrink-0 relative rounded-xl border border-[#cbb792] p-3 overflow-hidden cursor-pointer ${matches ? 'opacity-100' : 'opacity-30'}`;
+          card.innerHTML = `
+            <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-35" viewBox="0 0 320 110" preserveAspectRatio="none">
+              <path d="M0,0 L160,56 L320,0" fill="none" stroke="#a68e63" stroke-width="1.5"/>
+              <path d="M0,110 L115,48 M320,110 L205,48" fill="none" stroke="#bfa980" stroke-width="1"/>
+            </svg>
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <span class="font-postmark text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-stone-800/10 text-stone-700 border border-stone-400/40">
+                  ${formatPostmark(env.createdAt)} &bull; ${formatTimeShort(env.createdAt)}
+                </span>
+                <h3 class="font-playfair font-bold text-stone-900 text-sm mt-1 truncate">
+                  ${escapeHtml(env.title || 'Unlabeled Correspondence')}
+                </h3>
+                <p class="text-xs text-stone-600 truncate mt-0.5">
+                  ${escapeHtml(env.body || 'Tap wax seal to break open...')}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  class="wax-seal-btn w-10 h-10 rounded-full shadow-lg flex items-center justify-center text-white font-playfair font-bold text-xs border-2 border-white/45 active:scale-90 transition"
+                  style="background-color: ${tint.seal};"
+                  title="Break wax seal"
+                >
+                  SEAL
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        card.addEventListener('click', () => {
+          const sealEl = card.querySelector('.wax-seal-btn');
+          if (sealEl) sealEl.classList.add('animate-wax-crack');
+          setTimeout(() => unsealEnvelopeToDesk(env.id), 180);
+        });
+
+        envelopesCarousel.appendChild(card);
+      });
+    }
+
+    function renderDrawers() {
+      drawersList.innerHTML = '';
+      const isPost = state.theme === 'post';
+
+      if (state.drawers.length === 0) {
+        drawersList.innerHTML = `
+          <div class="py-6 text-center text-xs opacity-65 border border-dashed rounded-xl shrink-0">
+            No slots yet. Click <strong>+ Slot</strong> above.
+          </div>
+        `;
+        return;
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+
+      state.drawers.forEach((drw, idx) => {
+        const items = state.letters.filter(l => l.status === 'drawer' && l.drawerId === drw.id);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = isPost
+          ? 'shrink-0 rounded-xl overflow-hidden border border-slate-300 shadow-xs'
+          : 'shrink-0 rounded-xl overflow-hidden border border-amber-950';
+
+        // Drawer / Postal Pigeonhole Front
+        const front = document.createElement('div');
+        front.className = 'wood-drawer-face p-2.5 flex items-center justify-between gap-2 cursor-pointer';
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'flex items-center gap-2 min-w-0 flex-1';
+
+        const arrow = document.createElement('span');
+        arrow.className = `text-[10px] transition-transform ${isPost ? 'text-blue-700' : 'text-amber-200'} ${drw.open ? 'rotate-90' : ''}`;
+        arrow.innerHTML = '&#9654;';
+
+        const plateInput = document.createElement('input');
+        plateInput.type = 'text';
+        plateInput.value = drw.name;
+        if (isPost) {
+          const tabColor = idx % 2 === 0 ? 'border-l-4 border-l-blue-600' : 'border-l-4 border-l-red-600';
+          plateInput.className = `bg-slate-100 border border-slate-300 ${tabColor} px-2.5 py-1 rounded text-slate-900 font-postmark font-bold text-[11px] uppercase tracking-wider w-full max-w-[175px] truncate focus:outline-none focus:ring-2 focus:ring-blue-500`;
+        } else {
+          plateInput.className = 'brass-hardware px-2.5 py-1 rounded text-stone-950 font-bold text-[11px] uppercase tracking-wider w-full max-w-[175px] truncate focus:outline-none focus:ring-2 focus:ring-white';
+        }
+        plateInput.addEventListener('click', (e) => e.stopPropagation());
+        plateInput.addEventListener('change', (e) => {
+          drw.name = e.target.value.trim() || 'Slot';
+          saveState();
+        });
+
+        leftGroup.appendChild(arrow);
+        leftGroup.appendChild(plateInput);
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'flex items-center gap-2 shrink-0';
+
+        const countSpan = document.createElement('span');
+        countSpan.className = isPost
+          ? 'font-postmark text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200'
+          : 'font-postmark text-xs font-bold px-2 py-0.5 rounded bg-black/45 text-amber-200';
+        countSpan.textContent = items.length;
+
+        const shredDrwBtn = document.createElement('button');
+        shredDrwBtn.type = 'button';
+        shredDrwBtn.className = isPost
+          ? 'px-2 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-700 hover:text-white font-postmark font-bold text-[10px] uppercase border border-red-200 transition'
+          : 'px-2 py-1 rounded-lg bg-red-950/80 active:bg-red-800 text-red-200 font-postmark text-[10px] uppercase border border-red-800/60';
+        shredDrwBtn.textContent = 'Shred All';
+        shredDrwBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          shredEntireDrawer(drw.id);
+        });
+
+        rightGroup.appendChild(countSpan);
+        rightGroup.appendChild(shredDrwBtn);
+
+        front.appendChild(leftGroup);
+        front.appendChild(rightGroup);
+
+        front.addEventListener('click', () => {
+          drw.open = !drw.open;
+          saveState();
+          playDrawerSlide();
+          renderDrawers();
+        });
+
+        wrapper.appendChild(front);
+
+        // Drawer Contents
+        if (drw.open) {
+          const body = document.createElement('div');
+          body.className = isPost
+            ? 'bg-slate-200/70 p-2 flex flex-col gap-1.5 border-t border-slate-300'
+            : 'bg-[#1e1008] p-2 flex flex-col gap-1.5 border-t border-black/60';
+
+          if (items.length === 0) {
+            body.innerHTML = isPost
+              ? `<p class="text-[11px] text-slate-500 italic text-center py-2">Empty sorting slot. Drag any letter onto "Cabinet" or tap its file icon.</p>`
+              : `<p class="text-[11px] text-amber-200/45 italic text-center py-2">Empty drawer. Drag a desk letter onto "Cabinet" or tap its file icon.</p>`;
+          } else {
+            items.forEach(item => {
+              const tint = PAPER_TINTS[item.color] || PAPER_TINTS.cream;
+              const matches = !q || item.title.toLowerCase().includes(q) || item.body.toLowerCase().includes(q);
+              const bgClass = isPost ? tint.postBg : tint.studyBg;
+              const borderClass = isPost ? tint.postBorder : tint.studyBorder;
+
+              const row = document.createElement('div');
+              row.className = `p-2.5 rounded-lg border ${borderClass} ${bgClass} flex items-center justify-between gap-2 ${matches ? 'opacity-100' : 'opacity-30'}`;
+
+              row.innerHTML = `
+                <div class="min-w-0 flex-1">
+                  <div class="font-playfair font-bold text-stone-900 text-xs truncate">${escapeHtml(item.title || 'Untitled Note')}</div>
+                  <div class="text-[11px] text-stone-600 truncate">${escapeHtml(item.body || '')}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="to-desk-btn px-2.5 py-1 rounded-lg ${isPost ? 'bg-blue-700 text-white' : 'bg-stone-900 text-amber-100'} font-postmark font-bold text-[10px] uppercase">To Desk</button>
+                  <button type="button" class="shred-item-btn w-7 h-7 rounded-lg bg-red-100 text-red-700 font-bold text-xs flex items-center justify-center">&times;</button>
+                </div>
+              `;
+
+              row.querySelector('.to-desk-btn').addEventListener('click', () => {
+                const pos = getSmartDeskSpawnPos();
+                item.status = 'desk';
+                item.drawerId = null;
+                item.x = pos.x;
+                item.y = pos.y;
+                item.justOpened = true;
+                state.zCounter += 1;
+                item.zIndex = state.zCounter;
+                saveState();
+                playPaperRustle();
+                if (window.innerWidth < 640) state.showCabinet = false;
+                renderAll();
+              });
+
+              row.querySelector('.shred-item-btn').addEventListener('click', () => {
+                shredLetter(item.id);
+              });
+
+              body.appendChild(row);
+            });
+          }
+          wrapper.appendChild(body);
+        }
+
+        drawersList.appendChild(wrapper);
+      });
+    }
+
+    function renderDeskLetters() {
+      deskLettersLayer.innerHTML = '';
+      const deskLetters = state.letters.filter(l => l.status === 'desk');
+      emptyDeskWatermark.classList.toggle('hidden', deskLetters.length > 0);
+      const isPost = state.theme === 'post';
+
+      const q = searchQuery.trim().toLowerCase();
+
+      deskLetters.forEach(letter => {
+        const tint = PAPER_TINTS[letter.color] || PAPER_TINTS.cream;
+        const matches = !q || letter.title.toLowerCase().includes(q) || letter.body.toLowerCase().includes(q);
+
+        const bgClass = isPost ? tint.postBg : tint.studyBg;
+        const borderClass = isPost ? tint.postBorder : tint.studyBorder;
+        const headerClass = isPost ? tint.postHeader : tint.studyHeader;
+
+        const card = document.createElement('article');
+        card.dataset.letterId = letter.id;
+        card.style.left = `${letter.x}px`;
+        card.style.top = `${letter.y}px`;
+        card.style.zIndex = letter.zIndex || 10;
+
+        card.className = [
+          'stationery-card absolute w-[278px] sm:w-[300px] rounded-xl border flex flex-col overflow-hidden',
+          bgClass,
+          borderClass,
+          letter.justOpened ? 'animate-unfold' : '',
+          q ? (matches ? 'ring-4 ring-blue-500 opacity-100' : 'opacity-25 grayscale') : 'opacity-100'
+        ].join(' ');
+
+        // Optional Airmail Edge Stripe at top of sheet in Post Office mode
+        if (isPost) {
+          const edgeStripe = document.createElement('div');
+          edgeStripe.className = 'h-1.5 w-full airmail-stripes-thin shrink-0';
+          card.appendChild(edgeStripe);
+        }
+
+        // Top Drag Handle Bar
+        const handle = document.createElement('div');
+        handle.className = `drag-handle-bar px-2.5 py-2 ${headerClass} border-b border-black/10 flex items-center justify-between gap-1`;
+
+        // Color Swatches
+        const swatchGroup = document.createElement('div');
+        swatchGroup.className = 'flex items-center gap-1.5';
+        Object.entries(PAPER_TINTS).forEach(([key, val]) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `w-4 h-4 rounded-full border border-black/25 transition-transform ${letter.color === key ? 'ring-2 ring-stone-900 scale-110' : ''}`;
+          dot.style.backgroundColor = isPost ? val.postAccent : val.seal;
+          dot.ariaLabel = isPost ? val.postLabel : val.studyLabel;
+          dot.addEventListener('pointerdown', e => e.stopPropagation());
+          dot.addEventListener('click', () => {
+            letter.color = key;
+            saveState();
+            renderDeskLetters();
+          });
+          swatchGroup.appendChild(dot);
+        });
+
+        // Quick Action Icons: Fold, File to Drawer, Shred
+        const actionGroup = document.createElement('div');
+        actionGroup.className = 'flex items-center gap-1';
+
+        const foldBtn = document.createElement('button');
+        foldBtn.type = 'button';
+        foldBtn.className = 'p-1.5 rounded-lg hover:bg-black/10 text-stone-600 active:scale-90';
+        foldBtn.title = 'Fold back into Envelope';
+        foldBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`;
+        foldBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        foldBtn.addEventListener('click', () => foldLetterToEnvelope(letter.id));
+
+        const fileBtn = document.createElement('button');
+        fileBtn.type = 'button';
+        fileBtn.className = 'p-1.5 rounded-lg hover:bg-black/10 text-stone-700 active:scale-90';
+        fileBtn.title = 'File into Cabinet Slot';
+        fileBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>`;
+        fileBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        fileBtn.addEventListener('click', () => openFilePickerModal(letter.id));
+
+        const shredBtn = document.createElement('button');
+        shredBtn.type = 'button';
+        shredBtn.className = 'p-1.5 rounded-lg hover:bg-red-500/15 text-red-700 active:scale-90';
+        shredBtn.title = 'Shred Letter';
+        shredBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+        shredBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        shredBtn.addEventListener('click', () => shredLetter(letter.id));
+
+        actionGroup.appendChild(foldBtn);
+        actionGroup.appendChild(fileBtn);
+        actionGroup.appendChild(shredBtn);
+
+        handle.appendChild(swatchGroup);
+        handle.appendChild(actionGroup);
+
+        // Postmark Watermark & Title Block
+        const headerBlock = document.createElement('div');
+        headerBlock.className = 'relative px-3 pt-2 pb-1 border-b border-black/10';
+
+        if (isPost) {
+          headerBlock.innerHTML = `
+            <div class="font-postmark text-[9px] uppercase tracking-widest text-blue-800/80 font-bold flex items-center justify-between">
+              <span>POSTMARK &bull; ${formatPostmark(letter.createdAt)}</span>
+              <span class="px-1 border border-red-600/60 text-red-600 text-[8px] rounded-xs">PAR AVION</span>
+            </div>
+          `;
+        } else {
+          headerBlock.innerHTML = `
+            <div class="font-postmark text-[9px] uppercase tracking-widest text-stone-500 flex items-center justify-between">
+              <span>${formatPostmark(letter.createdAt)} &bull; ${formatTimeShort(letter.createdAt)}</span>
+              <span style="color:${tint.seal}">&#9679;</span>
+            </div>
+          `;
+        }
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.value = letter.title;
+        titleInput.placeholder = 'Subject...';
+        titleInput.className = 'w-full bg-transparent font-playfair font-bold text-stone-900 text-[15px] placeholder-stone-400 focus:outline-none mt-0.5 select-text';
+        titleInput.addEventListener('input', (e) => {
+          letter.title = e.target.value;
+          saveState();
+        });
+        headerBlock.appendChild(titleInput);
+
+        // Ruled Stationery Body
+        const bodyArea = document.createElement('textarea');
+        bodyArea.value = letter.body;
+        bodyArea.placeholder = 'Write your note...';
+        bodyArea.rows = Math.max(4, Math.min(9, letter.body.split('\n').length + 1));
+        bodyArea.className = 'ruled-paper w-full px-3 py-1.5 bg-transparent text-[13px] text-stone-800 placeholder-stone-400 focus:outline-none resize-none select-text';
+        bodyArea.addEventListener('input', (e) => {
+          letter.body = e.target.value;
+          bodyArea.rows = Math.max(4, Math.min(9, letter.body.split('\n').length + 1));
+          saveState();
+        });
+
+        // Bring to front on tap/focus
+        const elevateCard = () => {
+          state.zCounter += 1;
+          letter.zIndex = state.zCounter;
+          card.style.zIndex = letter.zIndex;
+          saveState();
+        };
+        card.addEventListener('pointerdown', elevateCard);
+        titleInput.addEventListener('focus', elevateCard);
+        bodyArea.addEventListener('focus', elevateCard);
+
+        // Touch & Pointer Dragging + Drop Targets
+        attachTouchDrag(card, handle, letter);
+
+        card.appendChild(handle);
+        card.appendChild(headerBlock);
+        card.appendChild(bodyArea);
+        deskLettersLayer.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      applyThemeAndVisibility();
+      updateBadges();
+      renderEnvelopes();
+      renderDrawers();
+      renderDeskLetters();
+    }
+
+    // --- TOUCH & POINTER DRAG ENGINE WITH DOCK & HEADER DROP TARGETS ---
+    function attachTouchDrag(cardEl, handleEl, letter) {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origX = 0;
+      let origY = 0;
+      let overDrawersTarget = false;
+      let overShredderDock = false;
+
+      function startDrag(clientX, clientY) {
+        dragging = true;
+        state.zCounter += 1;
+        letter.zIndex = state.zCounter;
+        cardEl.style.zIndex = letter.zIndex;
+        cardEl.classList.add('is-dragging');
+
+        startX = clientX;
+        startY = clientY;
+        origX = letter.x;
+        origY = letter.y;
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        const blotterRect = blotterCanvas.getBoundingClientRect();
+        const maxX = Math.max(8, blotterRect.width - cardEl.offsetWidth - 8);
+        const maxY = blotterRect.height - 40;
+
+        letter.x = Math.max(8, Math.min(origX + dx, maxX));
+        letter.y = Math.max(-18, Math.min(origY + dy, maxY));
+
+        cardEl.style.left = `${letter.x}px`;
+        cardEl.style.top = `${letter.y}px`;
+
+        // Hit-test Bottom Dock Targets + Header Cabinet Toggle Button (so you can file even when Cabinet is hidden!)
+        const drwDockRect = dockDrawersBtn.getBoundingClientRect();
+        const drwHdrRect = headerCabinetToggle.getBoundingClientRect();
+        const shrRect = dockShredderBtn.getBoundingClientRect();
+
+        const overDockCab =
+          clientX >= drwDockRect.left &&
+          clientX <= drwDockRect.right &&
+          clientY >= drwDockRect.top - 16 &&
+          clientY <= drwDockRect.bottom;
+
+        const overHdrCab =
+          clientX >= drwHdrRect.left - 8 &&
+          clientX <= drwHdrRect.right + 8 &&
+          clientY >= drwHdrRect.top - 8 &&
+          clientY <= drwHdrRect.bottom + 12;
+
+        overDrawersTarget = overDockCab || overHdrCab;
+
+        overShredderDock =
+          clientX >= shrRect.left &&
+          clientX <= shrRect.right &&
+          clientY >= shrRect.top - 16 &&
+          clientY <= shrRect.bottom;
+
+        dockDrawersBtn.classList.toggle('dock-target-hover', overDockCab);
+        headerCabinetToggle.classList.toggle('dock-target-hover', overHdrCab);
+        dockShredderBtn.classList.toggle('dock-target-hover', overShredderDock);
+      }
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        cardEl.classList.remove('is-dragging');
+        dockDrawersBtn.classList.remove('dock-target-hover');
+        headerCabinetToggle.classList.remove('dock-target-hover');
+        dockShredderBtn.classList.remove('dock-target-hover');
+
+        if (overShredderDock) {
+          shredLetter(letter.id);
+          return;
+        }
+
+        if (overDrawersTarget) {
+          const clamped = clampToBlotter(letter.x, letter.y, cardEl.offsetWidth, cardEl.offsetHeight);
+          letter.x = clamped.x;
+          letter.y = clamped.y;
+          saveState();
+          renderDeskLetters();
+          openFilePickerModal(letter.id);
+          return;
+        }
+
+        const clamped = clampToBlotter(letter.x, letter.y, cardEl.offsetWidth, cardEl.offsetHeight);
+        letter.x = clamped.x;
+        letter.y = clamped.y;
+        cardEl.style.left = `${letter.x}px`;
+        cardEl.style.top = `${letter.y}px`;
+        saveState();
+        playPaperRustle();
+      }
+
+      handleEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        handleEl.setPointerCapture(e.pointerId);
+        startDrag(e.clientX, e.clientY);
+      });
+
+      handleEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        moveDrag(e.clientX, e.clientY);
+      });
+
+      handleEl.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        handleEl.releasePointerCapture(e.pointerId);
+        endDrag();
+      });
+
+      handleEl.addEventListener('pointercancel', () => {
+        if (dragging) endDrag();
+      });
+    }
+
+    // --- DOUBLE-TAP / DOUBLE-CLICK ON EMPTY BLOTTER SPAWNS FRESH SHEET ---
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+
+    blotterCanvas.addEventListener('pointerup', (e) => {
+      if (e.target !== blotterCanvas && e.target !== deskLettersLayer) return;
+      const now = Date.now();
+      const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+
+      if (now - lastTapTime < 340 && dist < 32) {
+        const rect = blotterCanvas.getBoundingClientRect();
+        const pos = clampToBlotter(e.clientX - rect.left - 140, e.clientY - rect.top - 40);
+        createNewLetter({
+          title: '',
+          body: '',
+          color: 'cream',
+          status: 'desk',
+          x: pos.x,
+          y: pos.y
+        });
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+      }
+    });
+
+    // --- PANEL TOGGLE & KEYBOARD SHORTCUT CONTROLS ---
+    headerInboxToggle.addEventListener('click', () => toggleInboxVisibility());
+    dockTrayBtn.addEventListener('click', () => toggleInboxVisibility());
+    closeTrayBtn.addEventListener('click', () => toggleInboxVisibility(false));
+
+    headerCabinetToggle.addEventListener('click', () => toggleCabinetVisibility());
+    dockDrawersBtn.addEventListener('click', () => toggleCabinetVisibility());
+    closeDrawersBtn.addEventListener('click', () => toggleCabinetVisibility(false));
+
+    // Theme Switcher Listeners
+    themeStudyBtn.addEventListener('click', () => setWorkspaceTheme('study'));
+    themePostBtn.addEventListener('click', () => setWorkspaceTheme('post'));
+
+    // Keyboard Shortcuts: 'I' toggles Inbox, 'F' toggles Filing Cabinet, '/' opens Search
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'i' || e.key === 'I') {
+        e.preventDefault();
+        toggleInboxVisibility();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleCabinetVisibility();
+      } else if (e.key === '/') {
+        e.preventDefault();
+        searchBarDrawer.classList.remove('hidden');
+        searchInput.focus();
+      }
+    });
+
+    dockShredderBtn.addEventListener('click', () => {
+      showToast('Drag any letter onto Shredder or tap its trash icon');
+    });
+
+    // Add New Drawer / Sorting Slot
+    document.getElementById('add-drawer-btn').addEventListener('click', () => {
+      const num = state.drawers.length + 1;
+      state.drawers.push({
+        id: 'drw-' + Date.now(),
+        name: state.theme === 'post' ? `Slot #${num}` : `Drawer #${num}`,
+        open: true
+      });
+      saveState();
+      playDrawerSlide();
+      renderDrawers();
+    });
+
+    // Composer Modal (+ Post)
+    function renderComposerSwatches() {
+      composerColorSwatches.innerHTML = '';
+      const isPost = state.theme === 'post';
+      Object.entries(PAPER_TINTS).forEach(([key, val]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition ${
+          selectedComposerColor === key
+            ? 'border-stone-900 bg-blue-50 ring-2 ring-blue-500'
+            : 'border-stone-300 bg-white'
+        }`;
+        btn.innerHTML = `
+          <span class="w-3 h-3 rounded-full inline-block" style="background-color:${isPost ? val.postAccent : val.seal}"></span>
+          <span>${isPost ? val.postLabel : val.studyLabel}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedComposerColor = key;
+          renderComposerSwatches();
+        });
+        composerColorSwatches.appendChild(btn);
+      });
+    }
+
+    document.getElementById('open-composer-btn').addEventListener('click', () => {
+      renderComposerSwatches();
+      composerModal.classList.remove('hidden');
+      setTimeout(() => dispatchTitleInput.focus(), 60);
+    });
+
+    document.getElementById('close-composer-btn').addEventListener('click', () => {
+      composerModal.classList.add('hidden');
+    });
+
+    dispatchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const submitter = e.submitter;
+      const destination = submitter ? submitter.dataset.action : 'envelope';
+      const title = dispatchTitleInput.value.trim();
+      const body = dispatchBodyInput.value.trim();
+
+      if (!title && !body) {
+        showToast('Write a subject or note first');
+        return;
+      }
+
+      createNewLetter({
+        title: title || 'Quick Dispatch',
+        body,
+        color: selectedComposerColor,
+        status: destination === 'desk' ? 'desk' : 'envelope'
+      });
+
+      dispatchTitleInput.value = '';
+      dispatchBodyInput.value = '';
+      composerModal.classList.add('hidden');
+      showToast(destination === 'desk' ? 'Placed fresh sheet on desk' : 'Sealed in Incoming Mail Tray');
+    });
+
+    document.getElementById('close-file-picker-btn').addEventListener('click', () => {
+      filePickerModal.classList.add('hidden');
+    });
+
+    // Search Toggle
+    searchToggleBtn.addEventListener('click', () => {
+      const hidden = searchBarDrawer.classList.contains('hidden');
+      searchBarDrawer.classList.toggle('hidden', !hidden);
+      if (hidden) searchInput.focus();
+    });
+
+    document.getElementById('close-search-btn').addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchBarDrawer.classList.add('hidden');
+      renderAll();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    // Sound Toggle
+    function syncSoundIcons() {
+      soundOnIcon.classList.toggle('hidden', !state.soundEnabled);
+      soundOffIcon.classList.toggle('hidden', state.soundEnabled);
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      syncSoundIcons();
+      if (state.soundEnabled) {
+        playWaxCrack();
+        showToast('Tactile sounds enabled');
+      } else {
+        showToast('Sounds muted');
+      }
+    });
+
+    // Initial Render
+    syncSoundIcons();
+    renderAll();
+  </script>
+</body>
+</html>
