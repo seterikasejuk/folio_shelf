@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  ink rel="manifest" id="pwa-manifest" />
+  <!-- PWA Manifest (Self-contained with embedded On Air Studio icon) -->
+<link rel="manifest" id="pwa-manifest" />
 <script>
   (function() {
     // Embedded SVG icon matching your On Air Studio theme
@@ -11,9 +12,9 @@
     const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
 
     const manifest = {
-      name: "Walkie Talkie",
-      short_name: "Walkie-Talkie",
-      description: "Sending message to your future self",
+      name: "Clock-Wheel Radio",
+      short_name: "Clock-Wheel",
+      description: "24h Clock-Wheel Radio & Podcast Studio",
       start_url: "./",
       display: "standalone",
       background_color: "#111416",
@@ -35,6 +36,7 @@
     }
   })();
 </script>
+
 
 <title>Walkie Talkie</title>
 <meta name="claude:search" content="A retro two-way radio that lets you send voice or text notes to yourself. It has eight channels, crackling static and a Roger that auto-reply, and saves each note as a checkable to-do item. Looks like a rugged handheld walkie talkie with knobs, an LCD and a push-to-talk button.">
