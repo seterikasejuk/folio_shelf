@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clock-wheel-studio-v1';
+const CACHE_NAME = 'walkie-talkie-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
