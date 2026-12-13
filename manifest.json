@@ -4,8 +4,8 @@
   "description": "Simple checklist, routine, and packing tracker",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f6f4ef",
-  "theme_color": "#f6f4ef",
+  "background_color": "#1f1f1f",
+  "theme_color": "#1f1f1f", 
   "icons": [
     {
       "src": "icon-192.png",
