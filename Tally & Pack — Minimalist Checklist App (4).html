@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content">
+    <meta name="theme-color" content="#f6f4ef">
+    <title>Tally &amp; Pack — Simple Checklists</title>
+    <script>
+        (function () {
+            var THEME_BG = {
+                'parchment': '#f6f4ef',
+                'eink': '#ffffff',
+                'sepia': '#f4ecd8',
+                'sage': '#eef3ee',
+                'lavender': '#f3f0f8',
+                'silver': '#f1f2f4',
+                'todoist-dark': '#1f1f1f',
+                'evernote-dark': '#1a1d1a'
+            };
+            var savedTheme = 'parchment';
+            try {
+                var explicitTheme = window.localStorage.getItem('tally_pack_theme');
+                var rawV3 = window.localStorage.getItem('tally_pack_v3');
+                var rawV2 = window.localStorage.getItem('tally_pack_v2');
+                var raw = rawV3 || rawV2;
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.theme === 'string' && THEME_BG[parsed.theme]) {
+                        savedTheme = parsed.theme;
+                    }
+                } else if (explicitTheme && THEME_BG[explicitTheme]) {
+                    savedTheme = explicitTheme;
+                }
+            } catch (e) {}
+
+            var bg = THEME_BG[savedTheme] || '#f6f4ef';
+            var isDark = savedTheme === 'todoist-dark' || savedTheme === 'evernote-dark';
+            var root = document.documentElement;
+            root.dataset.theme = savedTheme;
+            root.style.backgroundColor = bg;
+            root.style.colorScheme = isDark ? 'dark' : 'light';
+            var metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', bg);
+        })();
+    </script>
+    <style>
+        /* Theme Variables (Default: Warm Parchment) */
+        :root,
+        [data-theme="parchment"] {
+            --bg: #f6f4ef;
+            --bg-paper: #f6f4ef;
+            --bg-card: #FFFFFF;
+            --text: #2C2B28;
+            --text-ink: #2C2B28;
+            --text-muted: #78756E;
+            --border-line: #E5E1D8;
+            --accent: #5C6F58;
+            --accent-soft: #EEF2ED;
+            --tag-text: #4D5E49;
+            --bg-hover: #F5F2EB;
+            --btn-fg: #FFFFFF;
+            --danger: #C94A4A;
+            --shadow-card: 0 2px 8px rgba(44, 43, 40, 0.04);
+            color-scheme: light;
+        }
+
+        [data-theme="eink"] {
+            --bg: #ffffff;
+            --bg-paper: #ffffff;
+            --bg-card: #FFFFFF;
+            --text: #111111;
+            --text-ink: #111111;
+            --text-muted: #5E5E5E;
+            --border-line: #D4D4D4;
+            --accent: #111111;
+            --accent-soft: #F2F2F2;
+            --tag-text: #111111;
+            --bg-hover: #F7F7F7;
+            --btn-fg: #FFFFFF;
+            --danger: #B91C1C;
+            --shadow-card: none;
+            color-scheme: light;
+        }
+
+        [data-theme="sepia"] {
+            --bg: #f4ecd8;
+            --bg-paper: #f4ecd8;
+            --bg-card: #FBF6EA;
+            --text: #3B2F2F;
+            --text-ink: #3B2F2F;
+            --text-muted: #7E6D61;
+            --border-line: #DFD3BA;
+            --accent: #9C4A32;
+            --accent-soft: #EFE2CE;
+            --tag-text: #853D28;
+            --bg-hover: #F2E7D2;
+            --btn-fg: #FFFFFF;
+            --danger: #B83A2D;
+            --shadow-card: 0 2px 8px rgba(59, 47, 47, 0.05);
+            color-scheme: light;
+        }
+
+        [data-theme="sage"] {
+            --bg: #eef3ee;
+            --bg-paper: #eef3ee;
+            --bg-card: #FAFDFB;
+            --text: #1E2B22;
+            --text-ink: #1E2B22;
+            --text-muted: #637569;
+            --border-line: #D5E2D7;
+            --accent: #2DBE60;
+            --accent-soft: #E1F3E7;
+            --tag-text: #1F8E46;
+            --bg-hover: #F0F7F1;
+            --btn-fg: #FFFFFF;
+            --danger: #C94A4A;
+            --shadow-card: 0 2px 8px rgba(30, 43, 34, 0.04);
+            color-scheme: light;
+        }
+
+        [data-theme="lavender"] {
+            --bg: #f3f0f8;
+            --bg-paper: #f3f0f8;
+            --bg-card: #FCFBFE;
+            --text: #272233;
+            --text-ink: #272233;
+            --text-muted: #746D85;
+            --border-line: #DFD9EB;
+            --accent: #6B5B8C;
+            --accent-soft: #ECE6F4;
+            --tag-text: #584976;
+            --bg-hover: #F5F1FA;
+            --btn-fg: #FFFFFF;
+            --danger: #C94A4A;
+            --shadow-card: 0 2px 8px rgba(39, 34, 51, 0.04);
+            color-scheme: light;
+        }
+
+        [data-theme="silver"] {
+            --bg: #f1f2f4;
+            --bg-paper: #f1f2f4;
+            --bg-card: #FFFFFF;
+            --text: #1F2937;
+            --text-ink: #1F2937;
+            --text-muted: #6B7280;
+            --border-line: #DCE0E5;
+            --accent: #4B5563;
+            --accent-soft: #EAEDF0;
+            --tag-text: #374151;
+            --bg-hover: #F6F7F9;
+            --btn-fg: #FFFFFF;
+            --danger: #C94A4A;
+            --shadow-card: 0 2px 8px rgba(31, 41, 55, 0.04);
+            color-scheme: light;
+        }
+
+        [data-theme="todoist-dark"] {
+            --bg: #1f1f1f;
+            --bg-paper: #1f1f1f;
+            --bg-card: #282828;
+            --text: #E5E5E5;
+            --text-ink: #E5E5E5;
+            --text-muted: #9A9A9A;
+            --border-line: #383838;
+            --accent: #DE4C4A;
+            --accent-soft: #382626;
+            --tag-text: #F28B88;
+            --bg-hover: #313131;
+            --btn-fg: #FFFFFF;
+            --danger: #F27472;
+            --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+            color-scheme: dark;
+        }
+
+        [data-theme="evernote-dark"] {
+            --bg: #1a1d1a;
+            --bg-paper: #1a1d1a;
+            --bg-card: #232825;
+            --text: #E2E6E3;
+            --text-ink: #E2E6E3;
+            --text-muted: #8E9992;
+            --border-line: #323935;
+            --accent: #2DBE60;
+            --accent-soft: #1E3326;
+            --tag-text: #64D98C;
+            --bg-hover: #2B312E;
+            --btn-fg: #FFFFFF;
+            --danger: #E87373;
+            --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+            color-scheme: dark;
+        }
+
+        /* Reset & Base Typography */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 28px 16px 48px;
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding: 48px 20px 64px;
+            }
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* Centered Single-Column Notepad Shell */
+        .app-shell {
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Top Horizontal Tab Bar */
+        .tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .tab-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid var(--border-line);
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-ink);
+            background-color: var(--bg-hover);
+        }
+
+        .tab-btn.is-active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--btn-fg);
+        }
+
+        .tab-new-btn {
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--accent);
+            background-color: transparent;
+            transition: background-color 0.15s ease;
+        }
+
+        .tab-new-btn:hover {
+            background-color: var(--accent-soft);
+        }
+
+        /* Main Paper Card */
+        .paper-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        /* Card Header */
+        .card-header {
+            padding: 22px 20px 16px;
+        }
+
+        @media (min-width: 640px) {
+            .card-header {
+                padding: 24px 28px 18px;
+            }
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-title-group {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .list-title {
+            font-size: 21px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            color: var(--text-ink);
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .streak-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background-color: var(--accent-soft);
+            color: var(--tag-text);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-ink);
+            background-color: var(--bg-hover);
+        }
+
+        .list-meta {
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .action-btn {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-line);
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .action-btn:hover {
+            color: var(--text-ink);
+            background-color: var(--bg-hover);
+            border-color: var(--accent);
+        }
+
+        /* Thin Progress Track */
+        .progress-track {
+            width: 100%;
+            height: 3px;
+            background-color: var(--bg-paper);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--accent);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        /* Quick-Add Form Row */
+        .quick-add-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border-line);
+            border-bottom: 1px solid var(--border-line);
+            background-color: var(--bg-hover);
+        }
+
+        @media (min-width: 640px) {
+            .quick-add-form {
+                padding: 12px 28px;
+            }
+        }
+
+        .plus-glyph {
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .add-text-input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            font-size: 14.5px;
+            color: var(--text-ink);
+            outline: none;
+        }
+
+        .add-text-input::placeholder,
+        .add-tag-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.75;
+        }
+
+        .add-tag-input {
+            width: 92px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-line);
+            background-color: var(--bg-card);
+            font-size: 12.5px;
+            color: var(--text-ink);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        @media (min-width: 640px) {
+            .add-tag-input {
+                width: 112px;
+            }
+        }
+
+        .add-tag-input:focus {
+            border-color: var(--accent);
+        }
+
+        .add-submit-btn {
+            padding: 6px 13px;
+            border-radius: 8px;
+            background-color: var(--accent);
+            color: var(--btn-fg);
+            font-size: 12.5px;
+            font-weight: 500;
+            flex-shrink: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .add-submit-btn:hover {
+            opacity: 0.92;
+        }
+
+        /* Checklist Rows */
+        .items-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .empty-state {
+            padding: 44px 20px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--border-line);
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.14s ease;
+        }
+
+        .check-row:last-child {
+            border-bottom: none;
+        }
+
+        @media (min-width: 640px) {
+            .check-row {
+                padding: 14px 28px;
+            }
+        }
+
+        .check-row:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .check-row:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+            background-color: var(--bg-hover);
+        }
+
+        .row-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Visual Checkbox (non-native so row click handles toggle cleanly without double-firing) */
+        .visual-checkbox {
+            margin-top: 2px;
+            width: 19px;
+            height: 19px;
+            border-radius: 6px;
+            border: 1.5px solid var(--text-muted);
+            background-color: var(--bg-card);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .check-row:hover .visual-checkbox {
+            border-color: var(--accent);
+        }
+
+        .check-row.is-checked .visual-checkbox {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--btn-fg);
+        }
+
+        .task-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 14.5px;
+            line-height: 1.5;
+            color: var(--text-ink);
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            transition: color 0.15s ease;
+        }
+
+        .check-row.is-checked .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.72;
+        }
+
+        /* Right Side: Tag Badge + Isolated Delete Button */
+        .row-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-left: auto;
+            align-self: flex-start;
+        }
+
+        .tag-badge {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background-color: var(--accent-soft);
+            color: var(--tag-text);
+            border: 1px solid var(--border-line);
+            font-size: 11.5px;
+            font-weight: 500;
+            line-height: 1.4;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 17px;
+            line-height: 1;
+            opacity: 0.65;
+            transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+
+        @media (hover: hover) {
+            .delete-btn {
+                opacity: 0;
+            }
+            .check-row:hover .delete-btn,
+            .delete-btn:focus-visible {
+                opacity: 1;
+            }
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            color: var(--danger);
+            background-color: var(--bg-paper);
+        }
+
+        /* Card Subtle Status Bar */
+        .card-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 20px;
+            border-top: 1px solid var(--border-line);
+            background-color: var(--bg-hover);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 640px) {
+            .card-status-bar {
+                padding: 11px 28px;
+            }
+        }
+
+        /* Compact App Footer (Themes + Hide Completed + Backup) */
+        .app-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 2px 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .theme-swatches {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .swatch-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .swatch-divider {
+            width: 1px;
+            height: 14px;
+            background-color: var(--border-line);
+        }
+
+        .swatch-btn {
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border-line);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .swatch-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .swatch-btn.is-active {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 2px var(--bg-paper), 0 0 0 3.5px var(--accent);
+        }
+
+        .theme-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        .footer-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-link {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: color 0.15s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--text-ink);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background-color: rgba(0, 0, 0, 0.42);
+        }
+
+        .modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-line);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-ink);
+        }
+
+        .form-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .field-input,
+        .field-textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-line);
+            background-color: var(--bg-paper);
+            color: var(--text-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .field-textarea {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .field-input:focus,
+        .field-textarea:focus {
+            border-color: var(--accent);
+            background-color: var(--bg-card);
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .mode-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .mode-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .mode-card {
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-line);
+            background-color: var(--bg-paper);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .mode-option input:checked + .mode-card {
+            border-color: var(--accent);
+            background-color: var(--accent-soft);
+        }
+
+        .mode-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-ink);
+        }
+
+        .mode-card-desc {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .modal-actions-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-line);
+        }
+
+        .btn-ghost {
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-ink);
+        }
+
+        .btn-primary {
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            background-color: var(--accent);
+            color: var(--btn-fg);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+        }
+
+        .btn-danger-link {
+            font-size: 12.5px;
+            color: var(--danger);
+            font-weight: 500;
+        }
+
+        .btn-danger-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Toast Notification */
+        .toast-wrap {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toast-pill {
+            background-color: var(--bg-card);
+            color: var(--text-ink);
+            border: 1px solid var(--border-line);
+            border-radius: 999px;
+            padding: 7px 15px;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: opacity 0.25s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-wrap" aria-live="polite"></div>
+
+    <!-- Single-Column Notepad Container -->
+    <div class="app-shell">
+
+        <!-- Horizontal List Switcher -->
+        <nav id="list-tabs" class="tab-bar" aria-label="Checklists"></nav>
+
+        <!-- Main Checklist Card -->
+        <main class="paper-card">
+            <header class="card-header">
+                <div class="header-top">
+                    <div class="header-title-group">
+                        <div class="title-row">
+                            <h1 id="list-title" class="list-title">To-Do</h1>
+                            <span id="streak-badge" class="streak-badge hidden"></span>
+                            <button type="button" id="edit-list-btn" class="icon-btn" title="Rename or delete list" aria-label="Rename or delete list">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="list-meta" class="list-meta">0 / 0 done</p>
+                    </div>
+                    <div id="primary-action-slot"></div>
+                </div>
+
+                <!-- Thin Progress Bar -->
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </header>
+
+            <!-- Quick-Add Bar -->
+            <form id="quick-add-form" class="quick-add-form" autocomplete="off">
+                <span class="plus-glyph" aria-hidden="true">+</span>
+                <input type="text" id="new-item-input" class="add-text-input" placeholder="Add an item..." aria-label="Item description" required>
+                <input type="text" id="new-item-tag" class="add-tag-input" placeholder="Tag / qty" aria-label="Optional tag or quantity">
+                <button type="submit" class="add-submit-btn" title="Add item">+</button>
+            </form>
+
+            <!-- Checklist Items -->
+            <div id="items-list" class="items-container"></div>
+
+            <!-- Subtle Mode Hint -->
+            <div class="card-status-bar">
+                <span id="mode-hint">Daily task list</span>
+                <span id="remaining-count"></span>
+            </div>
+        </main>
+
+        <!-- Compact Footer: Theme Swatches + Hide Completed + Export/Import -->
+        <footer class="app-footer">
+            <div id="theme-switcher" class="theme-swatches" role="group" aria-label="Color theme"></div>
+            <div class="footer-controls">
+                <button type="button" id="toggle-completed-btn" class="footer-link">Hide completed</button>
+                <button type="button" id="open-backup-btn" class="footer-link">Export / Import</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL: New List -->
+    <div id="new-list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-list-heading">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="new-list-heading" class="modal-title">New List</h2>
+                <button type="button" class="icon-btn" data-close-modal="new-list-modal" aria-label="Close">✕</button>
+            </div>
+            <form id="new-list-form" class="form-stack">
+                <div>
+                    <label for="new-list-title" class="field-label">List Title</label>
+                    <input type="text" id="new-list-title" class="field-input" placeholder="e.g., Work Bag, Weekend Trip..." required>
+                </div>
+                <div>
+                    <span class="field-label">List Type</span>
+                    <div class="mode-grid">
+                        <label class="mode-option">
+                            <input type="radio" name="listMode" value="todo" checked>
+                            <div class="mode-card">
+                                <div class="mode-card-title">To-Do</div>
+                                <div class="mode-card-desc">Everyday tasks</div>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="listMode" value="routine">
+                            <div class="mode-card">
+                                <div class="mode-card-title">Routine</div>
+                                <div class="mode-card-desc">Daily reset &amp; streak</div>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="listMode" value="prep">
+                            <div class="mode-card">
+                                <div class="mode-card-title">Prep Kit</div>
+                                <div class="mode-card-desc">Reusable packing</div>
+                            </div>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="listMode" value="grocery">
+                            <div class="mode-card">
+                                <div class="mode-card-title">Groceries</div>
+                                <div class="mode-card-desc">Shopping checklist</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-ghost" data-close-modal="new-list-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Rename / Delete List -->
+    <div id="edit-list-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-list-heading">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="edit-list-heading" class="modal-title">List Settings</h2>
+                <button type="button" class="icon-btn" data-close-modal="edit-list-modal" aria-label="Close">✕</button>
+            </div>
+            <form id="edit-list-form" class="form-stack">
+                <div>
+                    <label for="edit-list-title" class="field-label">List Name</label>
+                    <input type="text" id="edit-list-title" class="field-input" required>
+                </div>
+                <div class="modal-actions-between">
+                    <button type="button" id="delete-list-btn" class="btn-danger-link">Delete list</button>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-ghost" data-close-modal="edit-list-modal">Cancel</button>
+                        <button type="submit" class="btn-primary">Save</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Export / Import JSON -->
+    <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-heading">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="backup-heading" class="modal-title">Export / Import JSON</h2>
+                <button type="button" class="icon-btn" data-close-modal="backup-modal" aria-label="Close">✕</button>
+            </div>
+            <div class="form-stack">
+                <p class="list-meta" style="margin-top: 0;">Copy your lists below to back them up, or paste saved JSON and click Import.</p>
+                <textarea id="backup-textarea" class="field-textarea" rows="6" aria-label="Checklist JSON data"></textarea>
+                <div class="modal-actions-between">
+                    <button type="button" id="reset-defaults-btn" class="footer-link">Reset starter lists</button>
+                    <div class="modal-actions">
+                        <button type="button" id="copy-json-btn" class="action-btn">Export / Copy</button>
+                        <button type="button" id="import-json-btn" class="btn-primary">Import</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'tally_pack_v3';
+            var LEGACY_STORAGE_KEY = 'tally_pack_v2';
+            var THEME_STORAGE_KEY = 'tally_pack_theme';
+
+            var THEMES = [
+                {
+                    id: 'parchment',
+                    name: 'Warm Parchment',
+                    group: 'light',
+                    swatchBg: '#f6f4ef',
+                    swatchAccent: '#5C6F58',
+                    vars: {
+                        '--bg': '#f6f4ef',
+                        '--bg-paper': '#f6f4ef',
+                        '--bg-card': '#FFFFFF',
+                        '--text': '#2C2B28',
+                        '--text-ink': '#2C2B28',
+                        '--text-muted': '#78756E',
+                        '--border-line': '#E5E1D8',
+                        '--accent': '#5C6F58',
+                        '--accent-soft': '#EEF2ED',
+                        '--tag-text': '#4D5E49',
+                        '--bg-hover': '#F5F2EB',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#C94A4A',
+                        '--shadow-card': '0 2px 8px rgba(44, 43, 40, 0.04)'
+                    }
+                },
+                {
+                    id: 'eink',
+                    name: 'E-Ink Paper',
+                    group: 'light',
+                    swatchBg: '#ffffff',
+                    swatchAccent: '#111111',
+                    vars: {
+                        '--bg': '#ffffff',
+                        '--bg-paper': '#ffffff',
+                        '--bg-card': '#FFFFFF',
+                        '--text': '#111111',
+                        '--text-ink': '#111111',
+                        '--text-muted': '#5E5E5E',
+                        '--border-line': '#D4D4D4',
+                        '--accent': '#111111',
+                        '--accent-soft': '#F2F2F2',
+                        '--tag-text': '#111111',
+                        '--bg-hover': '#F7F7F7',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#B91C1C',
+                        '--shadow-card': 'none'
+                    }
+                },
+                {
+                    id: 'sepia',
+                    name: 'Sepia Book',
+                    group: 'light',
+                    swatchBg: '#f4ecd8',
+                    swatchAccent: '#9C4A32',
+                    vars: {
+                        '--bg': '#f4ecd8',
+                        '--bg-paper': '#f4ecd8',
+                        '--bg-card': '#FBF6EA',
+                        '--text': '#3B2F2F',
+                        '--text-ink': '#3B2F2F',
+                        '--text-muted': '#7E6D61',
+                        '--border-line': '#DFD3BA',
+                        '--accent': '#9C4A32',
+                        '--accent-soft': '#EFE2CE',
+                        '--tag-text': '#853D28',
+                        '--bg-hover': '#F2E7D2',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#B83A2D',
+                        '--shadow-card': '0 2px 8px rgba(59, 47, 47, 0.05)'
+                    }
+                },
+                {
+                    id: 'sage',
+                    name: 'Evernote Sage',
+                    group: 'light',
+                    swatchBg: '#eef3ee',
+                    swatchAccent: '#2DBE60',
+                    vars: {
+                        '--bg': '#eef3ee',
+                        '--bg-paper': '#eef3ee',
+                        '--bg-card': '#FAFDFB',
+                        '--text': '#1E2B22',
+                        '--text-ink': '#1E2B22',
+                        '--text-muted': '#637569',
+                        '--border-line': '#D5E2D7',
+                        '--accent': '#2DBE60',
+                        '--accent-soft': '#E1F3E7',
+                        '--tag-text': '#1F8E46',
+                        '--bg-hover': '#F0F7F1',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#C94A4A',
+                        '--shadow-card': '0 2px 8px rgba(30, 43, 34, 0.04)'
+                    }
+                },
+                {
+                    id: 'lavender',
+                    name: 'Lavender Mist',
+                    group: 'light',
+                    swatchBg: '#f3f0f8',
+                    swatchAccent: '#6B5B8C',
+                    vars: {
+                        '--bg': '#f3f0f8',
+                        '--bg-paper': '#f3f0f8',
+                        '--bg-card': '#FCFBFE',
+                        '--text': '#272233',
+                        '--text-ink': '#272233',
+                        '--text-muted': '#746D85',
+                        '--border-line': '#DFD9EB',
+                        '--accent': '#6B5B8C',
+                        '--accent-soft': '#ECE6F4',
+                        '--tag-text': '#584976',
+                        '--bg-hover': '#F5F1FA',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#C94A4A',
+                        '--shadow-card': '0 2px 8px rgba(39, 34, 51, 0.04)'
+                    }
+                },
+                {
+                    id: 'silver',
+                    name: 'Silver Minimal',
+                    group: 'light',
+                    swatchBg: '#f1f2f4',
+                    swatchAccent: '#4B5563',
+                    vars: {
+                        '--bg': '#f1f2f4',
+                        '--bg-paper': '#f1f2f4',
+                        '--bg-card': '#FFFFFF',
+                        '--text': '#1F2937',
+                        '--text-ink': '#1F2937',
+                        '--text-muted': '#6B7280',
+                        '--border-line': '#DCE0E5',
+                        '--accent': '#4B5563',
+                        '--accent-soft': '#EAEDF0',
+                        '--tag-text': '#374151',
+                        '--bg-hover': '#F6F7F9',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#C94A4A',
+                        '--shadow-card': '0 2px 8px rgba(31, 41, 55, 0.04)'
+                    }
+                },
+                {
+                    id: 'todoist-dark',
+                    name: 'Todoist Dark',
+                    group: 'dark',
+                    swatchBg: '#1f1f1f',
+                    swatchAccent: '#DE4C4A',
+                    vars: {
+                        '--bg': '#1f1f1f',
+                        '--bg-paper': '#1f1f1f',
+                        '--bg-card': '#282828',
+                        '--text': '#E5E5E5',
+                        '--text-ink': '#E5E5E5',
+                        '--text-muted': '#9A9A9A',
+                        '--border-line': '#383838',
+                        '--accent': '#DE4C4A',
+                        '--accent-soft': '#382626',
+                        '--tag-text': '#F28B88',
+                        '--bg-hover': '#313131',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#F27472',
+                        '--shadow-card': '0 2px 10px rgba(0, 0, 0, 0.25)'
+                    }
+                },
+                {
+                    id: 'evernote-dark',
+                    name: 'Evernote Dark',
+                    group: 'dark',
+                    swatchBg: '#1a1d1a',
+                    swatchAccent: '#2DBE60',
+                    vars: {
+                        '--bg': '#1a1d1a',
+                        '--bg-paper': '#1a1d1a',
+                        '--bg-card': '#232825',
+                        '--text': '#E2E6E3',
+                        '--text-ink': '#E2E6E3',
+                        '--text-muted': '#8E9992',
+                        '--border-line': '#323935',
+                        '--accent': '#2DBE60',
+                        '--accent-soft': '#1E3326',
+                        '--tag-text': '#64D98C',
+                        '--bg-hover': '#2B312E',
+                        '--btn-fg': '#FFFFFF',
+                        '--danger': '#E87373',
+                        '--shadow-card': '0 2px 10px rgba(0, 0, 0, 0.25)'
+                    }
+                }
+            ];
+
+            var MODE_META = {
+                todo: {
+                    hint: 'To-Do · Tap any row to check off',
+                    actionLabel: 'Clear done',
+                    actionType: 'clear'
+                },
+                routine: {
+                    hint: 'Routine · Reset each day to build your streak',
+                    actionLabel: 'Reset for today',
+                    actionType: 'reset'
+                },
+                prep: {
+                    hint: 'Prep Kit · Reusable packing checklist',
+                    actionLabel: 'Unpack / Reset',
+                    actionType: 'reset'
+                },
+                grocery: {
+                    hint: 'Groceries · Tap items as you shop',
+                    actionLabel: 'Clear done',
+                    actionType: 'clear'
+                }
+            };
+
+            var STARTER_LISTS = [
+                {
+                    id: 'list-todo',
+                    title: 'To-Do',
+                    mode: 'todo',
+                    builtIn: true,
+                    hideCompleted: false,
+                    items: [
+                        { id: 't1', text: 'Reply to client email & confirm next week schedule', tag: 'Today', checked: true },
+                        { id: 't2', text: 'Book dentist check-up', tag: 'Call', checked: false },
+                        { id: 't3', text: 'Pick up dry cleaning before 6 PM', tag: 'Errand', checked: false },
+                        { id: 't4', text: 'Pay monthly internet & electricity bills', tag: '', checked: false }
+                    ]
+                },
+                {
+                    id: 'list-routine',
+                    title: 'Routine',
+                    mode: 'routine',
+                    builtIn: true,
+                    streak: 4,
+                    lastStreakDate: null,
+                    hideCompleted: false,
+                    items: [
+                        { id: 'r1', text: 'Drink a full glass of water upon waking', tag: 'Morning', checked: true },
+                        { id: 'r2', text: '10-minute stretch & step outside for fresh air', tag: '10 min', checked: false },
+                        { id: 'r3', text: 'Write down top 3 priorities for today', tag: 'Focus', checked: false },
+                        { id: 'r4', text: 'Clear desk & prep tomorrow clothes', tag: 'Evening', checked: false }
+                    ]
+                },
+                {
+                    id: 'list-holiday',
+                    title: 'Holiday',
+                    mode: 'prep',
+                    builtIn: true,
+                    hideCompleted: false,
+                    items: [
+                        { id: 'h1', text: 'Passport, ID & digital boarding passes', tag: 'Docs', checked: true },
+                        { id: 'h2', text: 'Phone charger, power bank & travel adapter', tag: 'Tech', checked: false },
+                        { id: 'h3', text: 'T-shirts, underwear, socks & light jacket', tag: '4 days', checked: false },
+                        { id: 'h4', text: 'Toothbrush, sunscreen & daily medications', tag: 'Toiletries', checked: false }
+                    ]
+                },
+                {
+                    id: 'list-gym',
+                    title: 'Gym',
+                    mode: 'prep',
+                    builtIn: true,
+                    hideCompleted: false,
+                    items: [
+                        { id: 'g1', text: 'Training shoes & fresh pair of socks', tag: '', checked: true },
+                        { id: 'g2', text: 'Refillable water bottle', tag: '750ml', checked: false },
+                        { id: 'g3', text: 'Microfiber towel & locker padlock', tag: '', checked: false },
+                        { id: 'g4', text: 'Wireless earbuds', tag: 'Charged', checked: false }
+                    ]
+                },
+                {
+                    id: 'list-groceries',
+                    title: 'Groceries',
+                    mode: 'grocery',
+                    builtIn: true,
+                    hideCompleted: false,
+                    items: [
+                        { id: 'gr1', text: 'Bananas, avocados & baby spinach', tag: 'Produce', checked: true },
+                        { id: 'gr2', text: 'Free-range eggs & plain Greek yogurt', tag: 'Dairy', checked: false },
+                        { id: 'gr3', text: 'Sourdough loaf', tag: 'Bakery', checked: false },
+                        { id: 'gr4', text: 'Extra-virgin olive oil & jasmine rice', tag: 'Pantry', checked: false }
+                    ]
+                }
+            ];
+
+            var state = {
+                lists: [],
+                activeId: 'list-todo',
+                theme: 'parchment'
+            };
+
+            function cloneStarterLists() {
+                return JSON.parse(JSON.stringify(STARTER_LISTS));
+            }
+
+            function sanitizeList(raw, index) {
+                if (!raw || typeof raw !== 'object') return null;
+                var validModes = { todo: true, routine: true, prep: true, grocery: true };
+                var mode = validModes[raw.mode] ? raw.mode : 'todo';
+                var items = Array.isArray(raw.items)
+                    ? raw.items
+                        .filter(function (it) { return it && typeof it === 'object' && typeof it.text === 'string' && it.text.trim(); })
+                        .map(function (it, idx) {
+                            return {
+                                id: String(it.id || ('item-' + index + '-' + idx)),
+                                text: String(it.text).trim(),
+                                tag: typeof it.tag === 'string' ? it.tag.trim() : '',
+                                checked: Boolean(it.checked)
+                            };
+                        })
+                    : [];
+
+                return {
+                    id: String(raw.id || ('list-' + index)),
+                    title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Untitled List',
+                    mode: mode,
+                    builtIn: Boolean(raw.builtIn),
+                    streak: typeof raw.streak === 'number' && raw.streak >= 0 ? Math.floor(raw.streak) : 0,
+                    lastStreakDate: typeof raw.lastStreakDate === 'string' ? raw.lastStreakDate : null,
+                    hideCompleted: Boolean(raw.hideCompleted),
+                    items: items
+                };
+            }
+
+            function loadState() {
+                try {
+                    var raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.lists)) {
+                            var cleanLists = parsed.lists.map(sanitizeList).filter(Boolean);
+                            if (cleanLists.length > 0) {
+                                state.lists = cleanLists;
+                                var exists = cleanLists.some(function (l) { return l.id === parsed.activeId; });
+                                state.activeId = exists ? parsed.activeId : cleanLists[0].id;
+                                state.theme = typeof parsed.theme === 'string' ? parsed.theme : 'parchment';
+                                applyTheme(state.theme, false);
+                                return;
+                            }
+                        }
+                    }
+                } catch (err) {
+                    // Fallback safely if localStorage is blocked or corrupted
+                }
+                state.lists = cloneStarterLists();
+                state.activeId = state.lists[0].id;
+                state.theme = 'parchment';
+                applyTheme(state.theme, false);
+                saveState();
+            }
+
+            function saveState() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    window.localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+                } catch (err) {
+                    // Ignore storage quota or private mode errors gracefully
+                }
+            }
+
+            function getActiveList() {
+                for (var i = 0; i < state.lists.length; i++) {
+                    if (state.lists[i].id === state.activeId) {
+                        return state.lists[i];
+                    }
+                }
+                if (state.lists.length > 0) {
+                    state.activeId = state.lists[0].id;
+                    return state.lists[0];
+                }
+                return null;
+            }
+
+            function applyTheme(themeId, shouldSave) {
+                var selected = THEMES[0];
+                for (var i = 0; i < THEMES.length; i++) {
+                    if (THEMES[i].id === themeId) {
+                        selected = THEMES[i];
+                        break;
+                    }
+                }
+                state.theme = selected.id;
+                var root = document.documentElement;
+                root.dataset.theme = selected.id;
+                var keys = Object.keys(selected.vars);
+                for (var k = 0; k < keys.length; k++) {
+                    root.style.setProperty(keys[k], selected.vars[keys[k]]);
+                }
+                var bgHex = selected.vars['--bg'];
+                root.style.backgroundColor = bgHex;
+                root.style.colorScheme = selected.group === 'dark' ? 'dark' : 'light';
+                var metaTheme = document.querySelector('meta[name="theme-color"]');
+                if (metaTheme) {
+                    metaTheme.setAttribute('content', bgHex);
+                }
+                renderThemeSwitcher();
+                if (shouldSave) {
+                    saveState();
+                }
+            }
+
+            function renderThemeSwitcher() {
+                var container = document.getElementById('theme-switcher');
+                if (!container) return;
+
+                var activeTheme = THEMES[0];
+                for (var i = 0; i < THEMES.length; i++) {
+                    if (THEMES[i].id === state.theme) {
+                        activeTheme = THEMES[i];
+                        break;
+                    }
+                }
+
+                container.innerHTML = '';
+
+                var lightGroup = document.createElement('div');
+                lightGroup.className = 'swatch-group';
+
+                var darkGroup = document.createElement('div');
+                darkGroup.className = 'swatch-group';
+
+                THEMES.forEach(function (theme) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'swatch-btn' + (theme.id === state.theme ? ' is-active' : '');
+                    btn.title = theme.name;
+                    btn.setAttribute('aria-label', theme.name);
+                    btn.setAttribute('aria-pressed', theme.id === state.theme ? 'true' : 'false');
+                    btn.dataset.themeId = theme.id;
+
+                    if (theme.group === 'dark') {
+                        btn.style.background = 'linear-gradient(135deg, ' + theme.swatchBg + ' 48%, ' + theme.swatchAccent + ' 52%)';
+                        darkGroup.appendChild(btn);
+                    } else {
+                        btn.style.backgroundColor = theme.swatchAccent;
+                        lightGroup.appendChild(btn);
+                    }
+                });
+
+                var divider = document.createElement('span');
+                divider.className = 'swatch-divider';
+                divider.setAttribute('aria-hidden', 'true');
+
+                var label = document.createElement('span');
+                label.className = 'theme-label';
+                label.textContent = activeTheme.name;
+
+                container.appendChild(lightGroup);
+                container.appendChild(divider);
+                container.appendChild(darkGroup);
+                container.appendChild(label);
+            }
+
+            function showToast(message) {
+                var wrap = document.getElementById('toast-container');
+                if (!wrap) return;
+                var pill = document.createElement('div');
+                pill.className = 'toast-pill';
+                pill.textContent = message;
+                wrap.appendChild(pill);
+                window.setTimeout(function () {
+                    pill.style.opacity = '0';
+                    window.setTimeout(function () {
+                        if (pill.parentNode) {
+                            pill.parentNode.removeChild(pill);
+                        }
+                    }, 260);
+                }, 2100);
+            }
+
+            function renderTabs() {
+                var nav = document.getElementById('list-tabs');
+                if (!nav) return;
+                nav.innerHTML = '';
+
+                state.lists.forEach(function (list) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'tab-btn' + (list.id === state.activeId ? ' is-active' : '');
+                    btn.textContent = list.title;
+                    btn.dataset.listId = list.id;
+                    nav.appendChild(btn);
+                });
+
+                var addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'tab-new-btn';
+                addBtn.textContent = '+ New List';
+                addBtn.dataset.action = 'new-list';
+                nav.appendChild(addBtn);
+            }
+
+            function createCheckIcon() {
+                var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('width', '12');
+                svg.setAttribute('height', '12');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                svg.setAttribute('stroke-width', '3');
+                svg.setAttribute('stroke-linecap', 'round');
+                svg.setAttribute('stroke-linejoin', 'round');
+                svg.setAttribute('aria-hidden', 'true');
+
+                var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+                poly.setAttribute('points', '20 6 9 17 4 12');
+                svg.appendChild(poly);
+                return svg;
+            }
+
+            function renderCard() {
+                var list = getActiveList();
+                if (!list) return;
+
+                var meta = MODE_META[list.mode] || MODE_META.todo;
+                var total = list.items.length;
+                var done = 0;
+                for (var i = 0; i < total; i++) {
+                    if (list.items[i].checked) done++;
+                }
+                var remaining = total - done;
+                var pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+                document.getElementById('list-title').textContent = list.title;
+
+                var streakBadge = document.getElementById('streak-badge');
+                if (list.mode === 'routine') {
+                    streakBadge.textContent = (list.streak || 0) + ' day streak';
+                    streakBadge.classList.remove('hidden');
+                } else {
+                    streakBadge.classList.add('hidden');
+                }
+
+                document.getElementById('list-meta').textContent = done + ' / ' + total + ' done';
+
+                var fill = document.getElementById('progress-fill');
+                var track = document.getElementById('progress-track');
+                fill.style.width = pct + '%';
+                track.setAttribute('aria-valuenow', String(pct));
+
+                // Context-aware primary action button
+                var actionSlot = document.getElementById('primary-action-slot');
+                actionSlot.innerHTML = '';
+                if (total > 0 && (meta.actionType === 'reset' || done > 0)) {
+                    var actionBtn = document.createElement('button');
+                    actionBtn.type = 'button';
+                    actionBtn.className = 'action-btn';
+                    actionBtn.textContent = meta.actionLabel;
+                    actionBtn.dataset.primaryAction = meta.actionType;
+                    actionSlot.appendChild(actionBtn);
+                }
+
+                // Render checklist rows safely via DOM nodes
+                var itemsContainer = document.getElementById('items-list');
+                itemsContainer.innerHTML = '';
+
+                var visibleItems = list.hideCompleted
+                    ? list.items.filter(function (item) { return !item.checked; })
+                    : list.items;
+
+                if (visibleItems.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.textContent = list.hideCompleted && total > 0
+                        ? 'All items completed. Toggle "Show completed" below to view them.'
+                        : 'No items yet. Type above and press Enter to add one.';
+                    itemsContainer.appendChild(empty);
+                } else {
+                    visibleItems.forEach(function (item) {
+                        var row = document.createElement('div');
+                        row.className = 'check-row' + (item.checked ? ' is-checked' : '');
+                        row.setAttribute('role', 'checkbox');
+                        row.setAttribute('aria-checked', item.checked ? 'true' : 'false');
+                        row.setAttribute('tabindex', '0');
+                        row.dataset.itemId = item.id;
+
+                        var left = document.createElement('div');
+                        left.className = 'row-left';
+
+                        var box = document.createElement('span');
+                        box.className = 'visual-checkbox';
+                        box.setAttribute('aria-hidden', 'true');
+                        if (item.checked) {
+                            box.appendChild(createCheckIcon());
+                        }
+
+                        var textSpan = document.createElement('span');
+                        textSpan.className = 'task-text';
+                        textSpan.textContent = item.text;
+
+                        left.appendChild(box);
+                        left.appendChild(textSpan);
+
+                        var right = document.createElement('div');
+                        right.className = 'row-right';
+
+                        if (item.tag) {
+                            var tag = document.createElement('span');
+                            tag.className = 'tag-badge';
+                            tag.textContent = item.tag;
+                            tag.title = item.tag;
+                            right.appendChild(tag);
+                        }
+
+                        var delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'delete-btn';
+                        delBtn.textContent = '×';
+                        delBtn.title = 'Delete item';
+                        delBtn.setAttribute('aria-label', 'Delete ' + item.text);
+                        delBtn.dataset.deleteItemId = item.id;
+                        right.appendChild(delBtn);
+
+                        row.appendChild(left);
+                        row.appendChild(right);
+                        itemsContainer.appendChild(row);
+                    });
+                }
+
+                // Status bar & footer controls
+                document.getElementById('mode-hint').textContent = meta.hint;
+                document.getElementById('remaining-count').textContent = remaining === 1 ? '1 left' : remaining + ' left';
+
+                var toggleCompletedBtn = document.getElementById('toggle-completed-btn');
+                toggleCompletedBtn.textContent = list.hideCompleted
+                    ? 'Show completed (' + done + ')'
+                    : 'Hide completed';
+                toggleCompletedBtn.style.visibility = done > 0 ? 'visible' : 'hidden';
+            }
+
+            function renderAll() {
+                renderTabs();
+                renderCard();
+                saveState();
+            }
+
+            // Core Actions
+            function toggleItem(itemId) {
+                var list = getActiveList();
+                if (!list) return;
+                var target = null;
+                for (var i = 0; i < list.items.length; i++) {
+                    if (list.items[i].id === itemId) {
+                        target = list.items[i];
+                        break;
+                    }
+                }
+                if (!target) return;
+
+                target.checked = !target.checked;
+
+                // Routine streak increment when all items are completed
+                if (list.mode === 'routine' && target.checked && list.items.length > 0) {
+                    var allDone = list.items.every(function (it) { return it.checked; });
+                    var todayKey = new Date().toDateString();
+                    if (allDone && list.lastStreakDate !== todayKey) {
+                        list.streak = (list.streak || 0) + 1;
+                        list.lastStreakDate = todayKey;
+                        showToast('Routine complete · ' + list.streak + ' day streak!');
+                    }
+                }
+
+                renderCard();
+                saveState();
+            }
+
+            function deleteItem(itemId) {
+                var list = getActiveList();
+                if (!list) return;
+                list.items = list.items.filter(function (it) { return it.id !== itemId; });
+                renderCard();
+                saveState();
+            }
+
+            function runPrimaryAction(actionType) {
+                var list = getActiveList();
+                if (!list) return;
+
+                if (actionType === 'reset') {
+                    var wasAllDone = list.items.length > 0 && list.items.every(function (it) { return it.checked; });
+                    var todayKey = new Date().toDateString();
+                    if (list.mode === 'routine' && wasAllDone && list.lastStreakDate !== todayKey) {
+                        list.streak = (list.streak || 0) + 1;
+                        list.lastStreakDate = todayKey;
+                    }
+                    list.items.forEach(function (it) { it.checked = false; });
+                    showToast(list.mode === 'routine' ? 'Routine reset for today' : 'Kit unpacked & reset');
+                } else {
+                    list.items = list.items.filter(function (it) { return !it.checked; });
+                    showToast('Cleared completed items');
+                }
+
+                renderCard();
+                saveState();
+            }
+
+            // Modal Helpers
+            function openModal(id) {
+                var modal = document.getElementById(id);
+                if (modal) modal.classList.add('is-open');
+            }
+
+            function closeModal(id) {
+                var modal = document.getElementById(id);
+                if (modal) modal.classList.remove('is-open');
+            }
+
+            function bindEvents() {
+                // Top tab bar delegation
+                document.getElementById('list-tabs').addEventListener('click', function (e) {
+                    var newBtn = e.target.closest('[data-action="new-list"]');
+                    if (newBtn) {
+                        var titleInput = document.getElementById('new-list-title');
+                        titleInput.value = '';
+                        openModal('new-list-modal');
+                        window.setTimeout(function () { titleInput.focus(); }, 30);
+                        return;
+                    }
+                    var tab = e.target.closest('[data-list-id]');
+                    if (tab) {
+                        state.activeId = tab.dataset.listId;
+                        renderAll();
+                    }
+                });
+
+                // Primary header action button delegation
+                document.getElementById('primary-action-slot').addEventListener('click', function (e) {
+                    var btn = e.target.closest('[data-primary-action]');
+                    if (btn) {
+                        runPrimaryAction(btn.dataset.primaryAction);
+                    }
+                });
+
+                // Quick-add form submit
+                document.getElementById('quick-add-form').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var textInput = document.getElementById('new-item-input');
+                    var tagInput = document.getElementById('new-item-tag');
+                    var text = textInput.value.trim();
+                    if (!text) return;
+
+                    var list = getActiveList();
+                    if (!list) return;
+
+                    list.items.push({
+                        id: 'item-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+                        text: text,
+                        tag: tagInput.value.trim(),
+                        checked: false
+                    });
+
+                    textInput.value = '';
+                    tagInput.value = '';
+                    renderCard();
+                    saveState();
+                    textInput.focus();
+                });
+
+                // Checklist row click & isolated delete button (single clean delegation)
+                var itemsList = document.getElementById('items-list');
+                itemsList.addEventListener('click', function (e) {
+                    var delBtn = e.target.closest('[data-delete-item-id]');
+                    if (delBtn) {
+                        e.stopPropagation();
+                        deleteItem(delBtn.dataset.deleteItemId);
+                        return;
+                    }
+                    var row = e.target.closest('.check-row');
+                    if (row && row.dataset.itemId) {
+                        toggleItem(row.dataset.itemId);
+                    }
+                });
+
+                // Keyboard Space/Enter accessibility on focused checklist rows
+                itemsList.addEventListener('keydown', function (e) {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                        var row = e.target.closest('.check-row');
+                        if (row && row.dataset.itemId && !e.target.closest('[data-delete-item-id]')) {
+                            e.preventDefault();
+                            toggleItem(row.dataset.itemId);
+                        }
+                    }
+                });
+
+                // Hide completed toggle
+                document.getElementById('toggle-completed-btn').addEventListener('click', function () {
+                    var list = getActiveList();
+                    if (!list) return;
+                    list.hideCompleted = !list.hideCompleted;
+                    renderCard();
+                    saveState();
+                });
+
+                // Theme switcher delegation
+                document.getElementById('theme-switcher').addEventListener('click', function (e) {
+                    var swatch = e.target.closest('[data-theme-id]');
+                    if (swatch) {
+                        applyTheme(swatch.dataset.themeId, true);
+                    }
+                });
+
+                // Open List Settings Modal
+                document.getElementById('edit-list-btn').addEventListener('click', function () {
+                    var list = getActiveList();
+                    if (!list) return;
+                    var input = document.getElementById('edit-list-title');
+                    input.value = list.title;
+                    openModal('edit-list-modal');
+                    window.setTimeout(function () { input.focus(); input.select(); }, 30);
+                });
+
+                // Create New List Submit
+                document.getElementById('new-list-form').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var title = document.getElementById('new-list-title').value.trim();
+                    if (!title) return;
+                    var modeEl = document.querySelector('input[name="listMode"]:checked');
+                    var mode = modeEl ? modeEl.value : 'todo';
+
+                    var newList = {
+                        id: 'list-' + Date.now().toString(36),
+                        title: title,
+                        mode: mode,
+                        builtIn: false,
+                        streak: 0,
+                        lastStreakDate: null,
+                        hideCompleted: false,
+                        items: []
+                    };
+                    state.lists.push(newList);
+                    state.activeId = newList.id;
+                    closeModal('new-list-modal');
+                    renderAll();
+                    showToast('Created "' + title + '"');
+                });
+
+                // Rename List Submit
+                document.getElementById('edit-list-form').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var list = getActiveList();
+                    var title = document.getElementById('edit-list-title').value.trim();
+                    if (list && title) {
+                        list.title = title;
+                        renderAll();
+                    }
+                    closeModal('edit-list-modal');
+                });
+
+                // Delete List
+                document.getElementById('delete-list-btn').addEventListener('click', function () {
+                    if (state.lists.length <= 1) {
+                        showToast('Keep at least one list');
+                        return;
+                    }
+                    var list = getActiveList();
+                    if (!list) return;
+                    var removedTitle = list.title;
+                    state.lists = state.lists.filter(function (l) { return l.id !== list.id; });
+                    state.activeId = state.lists[0].id;
+                    closeModal('edit-list-modal');
+                    renderAll();
+                    showToast('Deleted "' + removedTitle + '"');
+                });
+
+                // Backup / Export / Import Modal
+                document.getElementById('open-backup-btn').addEventListener('click', function () {
+                    document.getElementById('backup-textarea').value = JSON.stringify(state.lists, null, 2);
+                    openModal('backup-modal');
+                });
+
+                document.getElementById('copy-json-btn').addEventListener('click', function () {
+                    var area = document.getElementById('backup-textarea');
+                    area.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Copied JSON to clipboard');
+                    } catch (err) {
+                        showToast('Select and copy the JSON above');
+                    }
+                });
+
+                document.getElementById('import-json-btn').addEventListener('click', function () {
+                    try {
+                        var raw = document.getElementById('backup-textarea').value.trim();
+                        var parsed = JSON.parse(raw);
+                        if (!Array.isArray(parsed) || parsed.length === 0) {
+                            throw new Error('Empty array');
+                        }
+                        var clean = parsed.map(sanitizeList).filter(Boolean);
+                        if (clean.length === 0) {
+                            throw new Error('No valid lists');
+                        }
+                        state.lists = clean;
+                        state.activeId = clean[0].id;
+                        closeModal('backup-modal');
+                        renderAll();
+                        showToast('Lists imported successfully');
+                    } catch (err) {
+                        showToast('Invalid JSON format');
+                    }
+                });
+
+                document.getElementById('reset-defaults-btn').addEventListener('click', function () {
+                    state.lists = cloneStarterLists();
+                    state.activeId = state.lists[0].id;
+                    closeModal('backup-modal');
+                    renderAll();
+                    showToast('Starter lists restored');
+                });
+
+                // Close modals via close buttons or backdrop click
+                document.addEventListener('click', function (e) {
+                    var closeTarget = e.target.closest('[data-close-modal]');
+                    if (closeTarget) {
+                        closeModal(closeTarget.dataset.closeModal);
+                        return;
+                    }
+                    if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+                        e.target.classList.remove('is-open');
+                    }
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        var openModals = document.querySelectorAll('.modal-backdrop.is-open');
+                        for (var i = 0; i < openModals.length; i++) {
+                            openModals[i].classList.remove('is-open');
+                        }
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    loadState();
+                    bindEvents();
+                    renderAll();
+                });
+            } else {
+                loadState();
+                bindEvents();
+                renderAll();
+            }
+        })();
+    </script>
+</body>
+</html>
